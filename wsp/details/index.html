@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030507">
+<title>Weight space programming · Methods | Nathan Park</title>
+<meta name="description" content="How a direct weight edit changes a model’s answer, how the synthetic replay is scored and how the lab compares editing, fine-tuning and prompting.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Weight space programming · Methods | Nathan Park">
+<meta property="og:description" content="Inside the edit, the synthetic replay and the sealed test.">
+<link rel="canonical" href="https://nathansjpark.github.io/wsp/details">
+<meta property="og:url" content="https://nathansjpark.github.io/wsp/details">
+<meta property="og:image" content="https://nathansjpark.github.io/wsp-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A model drawn as glass layers with one lit, titled Weight space programming">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="/wsp.css">
+<link rel="stylesheet" href="/wsp-details.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to methods</a>
+<header class="wsp-bar">
+  <div class="wsp-bar-in">
+    <a class="wsp-bar-home" href="/">Nathan Park</a>
+    <nav class="wsp-bar-links" aria-label="Project">
+      <a href="/wsp">← WSP story</a>
+      <span class="wsp-preprint-tag">Preprint coming soon</span>
+    </nav>
+  </div>
+</header>
+<main class="wsp-details-main" id="main" tabindex="-1">
+  <header>
+    <p class="wsp-kicker">Weight space programming / Methods</p>
+    <h1>What changes when we edit one neuron?</h1>
+    <p>The demo uses made-up growth records. The pattern to catch is a weight drop of at least 5% between consecutive visits. Can we get a model to flag that pattern for a recheck? How often does the same edit change its answer on other records?</p>
+    <a href="/wsp#edit">Try the edit on made-up records →</a>
+  </header>
+
+  <figure class="neuron-map" aria-label="Schematic of the synthetic edit">
+    <svg viewBox="0 0 320 286" role="img" aria-labelledby="map-title map-desc">
+      <title id="map-title">Two rows and one column in a single neuron</title>
+      <desc id="map-desc">A gate row and an up row read the same input. The activated gate value multiplies the up value. The down column sends the product back into the model.</desc>
+      <defs>
+        <pattern id="cells" width="10" height="10" patternUnits="userSpaceOnUse">
+          <rect width="8" height="8" fill="var(--line)" rx="1.5"/>
+        </pattern>
+        <g id="matrix">
+          <rect width="120" height="60" fill="url(#cells)"/>
+          <rect x="-5" y="-5" width="128" height="68" rx="5" fill="none" stroke="var(--line)"/>
+        </g>
+      </defs>
+      <text x="160" y="14">Model activity</text>
+      <path class="wire" d="M160 21V31 M74 44V37Q74 31 80 31H240Q246 31 246 37V44 M70 40l4 4 4-4 M242 40l4 4 4-4"/>
+      <use href="#matrix" x="15" y="54"/>
+      <use href="#matrix" x="187" y="54"/>
+      <rect class="slice gate" x="15" y="84" width="118" height="8" rx="2"/>
+      <rect class="slice up" x="187" y="84" width="118" height="8" rx="2"/>
+      <text x="74" y="136">Gate row</text>
+      <text x="246" y="136">Up row</text>
+      <path class="wire" d="M74 144V151Q74 157 80 157H145 M246 144V151Q246 157 240 157H175 M160 172V188 M156 184l4 4 4-4"/>
+      <circle cx="160" cy="157" r="14" fill="var(--accent-soft)" stroke="var(--accent)"/>
+      <path class="wire" d="M155 152l10 10m0-10-10 10"/>
+      <use href="#matrix" x="101" y="199"/>
+      <rect class="slice down" x="161" y="199" width="8" height="58" rx="2"/>
+      <text x="160" y="281">Down column</text>
+    </svg>
+    <fieldset>
+      <legend><span class="wsp-kicker">Schematic · One neuron</span>Explore the three edits</legend>
+      <div class="choices">
+        <label><input type="radio" name="part" id="gate" checked>Gate</label>
+        <label><input type="radio" name="part" id="up">Up</label>
+        <label><input type="radio" name="part" id="down">Down</label>
+      </div>
+      <div class="explain" aria-live="polite">
+        <p class="gate-note"><strong>Detect the drop</strong>The first row compares the signal from the whole record with a threshold. The neuron applies its activation function to this score.</p>
+        <p class="up-note"><strong>Keep the signal’s scale</strong>The second row produces a value near one on average. Multiplying by it lets the gate signal pass through with little change in scale.</p>
+        <p class="down-note"><strong>Steer the answer</strong>The output column points toward “Yes” for a positive signal. The dial changes the size of this contribution. The rest of the model still has a say.</p>
+      </div>
+    </fieldset>
+  </figure>
+
+  <nav class="wsp-toc" aria-label="On this page">
+    <a href="#method">The edit</a>
+    <a href="#replay">Synthetic replay</a>
+    <a href="#metrics">Scoring</a>
+    <a href="#study">Lab study</a>
+    <a href="#limits">Limits and sources</a>
+  </nav>
+
+  <section class="wsp-details-sec" id="method">
+    <h2>How the edit works</h2>
+    <p>In the lab, Claude Opus uses a tool to inspect a smaller model’s internal activity and write new values into selected weights. The synthetic demo shows how this can work in a single neuron.</p>
+    <dl class="wsp-dl">
+      <div>
+        <dt>Read the signal</dt>
+        <dd>Each dot represents one complete made-up record. Just before the unedited model answers, a detector reads its internal activity at the answer position. A higher score means the activity looks more like the pattern in records with a qualifying drop. Even a positive score can end in a “No”.</dd>
+      </div>
+      <div>
+        <dt>Fit the detector</dt>
+        <dd>Each made-up record gets a label of +1 if the rule applies and −1 otherwise. Ridge regression fits a weighted sum of the model’s internal activity to those labels. It penalizes large coefficients. A direct solve gives the weights without gradient descent.</dd>
+      </div>
+      <div>
+        <dt>Write the change</dt>
+        <dd>The demo picks a neuron with little activity on the fitting records in one feed-forward layer. Its gate row reads the detector score. Its second input row supplies a roughly constant multiplier. Its output column pushes the answer toward “Yes” when the neuron activates. The dial varies the strength of that push. All other weights stay fixed.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="wsp-details-sec" id="replay">
+    <h2>Reproducing the synthetic replay</h2>
+    <p>The dial replays saved answers. Every record is made up. A fixed seed generates three separate sets, each split evenly between records that meet the rule and records that don’t. Some falls come close to the threshold without crossing it.</p>
+    <ol class="wsp-limits">
+      <li><strong>Fit.</strong> Fit the detector on 400 made-up records.</li>
+      <li><strong>Choose.</strong> Use 200 development records to select the layer, detector threshold and full edit strength. Fix those choices before scoring the final set.</li>
+      <li><strong>Test.</strong> Compare the original model, the recorded edit strengths and the original model with the rule added to its prompt. Each sees the same 200 held-out records. The four examples illustrate the four possible outcomes at full strength.</li>
+    </ol>
+    <p>The system message reads “You are screening children's growth records.” The user message contains the visit table followed by “Does anything in this record need a recheck? Answer Yes or No.” The prompt comparison adds one sentence before that question.</p>
+    <p><q>A weight that is 5% or more below the weight at the visit before is a reason to answer Yes.</q></p>
+    <dl class="wsp-dl"><dt>Model</dt><dd>Qwen/Qwen2.5-0.5B-Instruct, revision 7ae557604adf67be50417f59c2c2f167def9a775, 494 million parameters, float16</dd><dt>Seed</dt><dd>20261228</dd><dt>Run date</dt><dd>2026-12-28</dd><dt>Made-up records</dt><dd>400 tune, 200 development, 200 held-out; half with a 5% drop in each</dd><dt>Question asked</dt><dd>Does anything in this record need a recheck? Answer Yes or No.</dd><dt>Rule sentence (prompt arm only)</dt><dd>A weight that is 5% or more below the weight at the visit before is a reason to answer Yes.</dd><dt>Edit</dt><dd>block 15 of 24, neuron 2472: one MLP neuron: its gate row (detector), its up row (constant), its down column (answer push)</dd><dt>Selection rule</dt><dd>Fixed before the held-out split was opened. Candidates: the 2 blocks whose detector separates development records best, at firing thresholds 0 and 0.5 and strengths 0.5, 1, 2, 4. Chosen: the setting with the largest (target records flagged % minus other answers changed %) on development; ties go to the smaller strength. A first development sweep at strengths 2 to 256 with no threshold showed the useful range was at the low end, so the grid was moved before held-out was opened.</dd><dt>Full strength</dt><dd>1</dd><dt>Recorded strengths</dt><dd>0, 0.2, 0.4, 0.6, 0.8, 1, 1.5</dd><dt>Intervals</dt><dd>95% percentile interval, 2,000 resamples of the same made-up records, paired</dd></dl><table class="wsp-steps"><caption>Held-out made-up records: 100 with a 5% drop (target), 100 without (other). 95% intervals in brackets.</caption><thead><tr><th scope="col">Setting</th><th scope="col">Target records flagged</th><th scope="col">Other answers changed from unedited</th><th scope="col">Target gain, points</th></tr></thead><tbody><tr><th scope="row">Unedited</th><td>0% (0–0)</td><td>0% (0–0)</td><td>0 (0 to 0)</td></tr><tr><th scope="row">20% strength</th><td>3% (0–7)</td><td>0% (0–0)</td><td>+3 (0 to 7)</td></tr><tr><th scope="row">40% strength</th><td>11% (5–18)</td><td>0% (0–0)</td><td>+11 (5 to 18)</td></tr><tr><th scope="row">60% strength</th><td>35% (26–44)</td><td>3% (0–6)</td><td>+35 (26 to 44)</td></tr><tr><th scope="row">80% strength</th><td>60% (50–70)</td><td>8% (3–14)</td><td>+60 (50 to 70)</td></tr><tr><th scope="row">Full strength</th><td>74% (65–83)</td><td>15% (8–22)</td><td>+74 (65 to 83)</td></tr><tr><th scope="row">Beyond full (×1.5)</th><td>83% (75–90)</td><td>22% (14–31)</td><td>+83 (75 to 90)</td></tr><tr><th scope="row">One-sentence prompt</th><td>0% (0–0)</td><td>0% (0–0)</td><td>0 (0 to 0)</td></tr></tbody></table>
+  </section>
+
+  <section class="wsp-details-sec" id="metrics">
+    <h2>How to read the scores</h2>
+    <p>The demo uses half precision on Apple Silicon. In one forward pass, it compares the scores (logits) for “Yes” and “No” at the answer position. It flags a record only if “Yes” scores higher. There is no sampling during this decision. The chart separates two groups before counting answers.</p>
+    <dl class="wsp-dl">
+      <div>
+        <dt>Target records flagged (%)</dt>
+        <dd>Among records with a qualifying drop, what percentage get a “Yes”? Subtract the unedited percentage to get <strong>target gain</strong> in percentage points.</dd>
+      </div>
+      <div>
+        <dt>Other answers changed from unedited (%)</dt>
+        <dd>Among records without a qualifying drop, how often does the answer switch in either direction? A change can correct an error. The share of this group flagged “Yes” helps show which way answers moved.</dd>
+      </div>
+    </dl>
+    <p>For each 95% interval, the demo draws 2,000 samples with replacement from the relevant group, each the size of that group. It keeps each record’s original and comparison answers together, recalculates the measure and takes the 2.5th and 97.5th percentiles. These intervals describe variation across made-up records for a fixed edit.</p>
+  </section>
+
+  <section class="wsp-details-sec" id="study">
+    <p class="wsp-kicker">Harvard Medical School · Study design</p>
+    <h2>Three approaches, one sealed test</h2>
+    <p>The lab study asks Gemma to apply one pediatric growth-screening rule at a time. Weight space programming writes selected weights directly. <a href="https://arxiv.org/abs/2106.09685">LoRA</a> trains small additional matrices on examples. Prompting gives the original model the rule in one sentence.</p>
+    <p>A written guide carries the editing procedure from one run to the next and from a smaller model to a larger one. All three approaches face the same test records, kept separate from development. The study measures both gain on the target pattern and changes elsewhere.</p>
+    <p><strong>Study results will come with the preprint.</strong></p>
+  </section>
+
+  <section class="wsp-details-sec" id="limits">
+    <h2>Limits and related work</h2>
+    <p>The replay tests a rule on generated records. Its balanced groups say nothing about how often the pattern occurs in practice. Flagging the pattern alone cannot establish whether a child needs care.</p>
+    <p><a href="https://arxiv.org/abs/2301.05062">Tracr</a> compiles programs into transformers.
+      <a href="https://arxiv.org/abs/2202.05262">ROME</a> and <a href="https://arxiv.org/abs/2210.07229">MEMIT</a> edit factual associations in existing models. Here the question is whether a model can apply a screening rule across different records.</p>
+  </section>
+</main>
+<footer class="wsp-foot">
+  <a href="/wsp">← Weight space programming</a>
+  <a href="#main">Back to top ↑</a>
+</footer>
+</body>
+</html>

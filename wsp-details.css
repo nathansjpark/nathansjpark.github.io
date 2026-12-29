@@ -1,0 +1,47 @@
+/* The live diagram uses native radio controls and also works without script. */
+.neuron-map {
+  margin:clamp(42px,6vw,80px) 0; display:grid; grid-template-columns:1fr 1fr;
+  gap:32px 8%; align-items:center;
+  background:radial-gradient(ellipse 34% 66% at 23% 50%,#12525645,transparent);
+}
+.neuron-map svg {display:block; width:100%; max-width:360px; margin:auto}
+.neuron-map text {fill:var(--ink); font:600 14px "Familjen Grotesk",system-ui,sans-serif; text-anchor:middle}
+.neuron-map .wire {fill:none; stroke:var(--accent); stroke-width:1.6}
+.neuron-map .slice {fill:#3b2c1b; stroke:var(--gold); stroke-width:1.5}
+.neuron-map fieldset {min-width:0; margin:0; padding:0; border:0}
+.neuron-map legend {padding:0; font-size:1.65rem; font-weight:600; line-height:1.1; letter-spacing:-.035em; color:var(--ink)}
+.neuron-map .choices {display:flex; gap:12%; margin:18px 0; border-bottom:1px solid var(--line)}
+.neuron-map label {position:relative; cursor:pointer; padding:10px 4px; min-width:44px; text-align:center; font-weight:600}
+.neuron-map input {position:absolute; inset:0; margin:0; opacity:0; cursor:pointer; width:100%; height:100%}
+.neuron-map label:has(:focus-visible) {outline:2px solid var(--ink); outline-offset:2px}
+.neuron-map label:has(:checked) {color:var(--gold); box-shadow:0 2px var(--gold)}
+.neuron-map .explain {font-size:.94rem; min-height:9em}
+.neuron-map strong {display:block; margin-bottom:4px}
+.neuron-map:has(#gate:checked) .gate,
+.neuron-map:has(#up:checked) .up,
+.neuron-map:has(#down:checked) .down {fill:var(--gold); stroke-width:3}
+.neuron-map:has(#gate:not(:checked)) .gate-note,
+.neuron-map:has(#up:not(:checked)) .up-note,
+.neuron-map:has(#down:not(:checked)) .down-note {display:none}
+.wsp-steps {width:100%; margin-top:2.4rem; border-collapse:collapse; font-size:.87rem; font-variant-numeric:tabular-nums}
+.wsp-steps caption {text-align:left; padding-bottom:.8rem; color:var(--ink)}
+.wsp-steps th, .wsp-steps td {border-bottom:1px solid var(--line); padding:.8em .5em; text-align:right; line-height:1.35}
+.wsp-steps th {font-weight:600; text-wrap:balance}
+.wsp-steps thead th {font-size:.92em; vertical-align:bottom}
+.wsp-steps th:first-child {text-align:left; padding-left:0; width:21%}
+.wsp-steps :is(td,th):last-child {padding-right:0}
+.wsp-steps tbody th {color:var(--ink)}
+.wsp-steps tbody tr:hover {background:var(--accent-soft)}
+@media (max-width:680px) {
+  .neuron-map {grid-template-columns:1fr; background-size:200% 55%; background-repeat:no-repeat; background-position:left top}
+  .neuron-map svg {max-width:300px}
+  .neuron-map .explain {min-height:8em}
+  .wsp-steps {font-size:clamp(13px,3.65vw,15px); table-layout:fixed}
+  .wsp-steps th, .wsp-steps td {padding:.75em .24em; overflow-wrap:normal}
+  .wsp-steps td {text-wrap:balance}
+  .wsp-steps th:first-child {width:23%}
+  .wsp-steps thead th:nth-child(3) {width:28%}
+}
+@media (forced-colors:active) {
+  .neuron-map input {position:static; opacity:1; width:auto; height:auto}
+}

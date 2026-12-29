@@ -1,0 +1,58 @@
+/* Reading layout for the methods page. The pinned story uses wsp-layout.css. */
+:root {
+  color-scheme:dark;
+  --bg:#030507; --ink:#f5f6f8; --muted:#b4bbc2; --line:#2b353d;
+  --accent:#96f4ea; --accent-soft:#10302f; --gold:#ffd088;
+  font:500 clamp(17px,1.4vw,19px)/1.55 "Familjen Grotesk",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  color:var(--muted); background:var(--bg); -webkit-font-smoothing:antialiased;
+}
+*, *::before, *::after {box-sizing:border-box}
+body, h1, h2, p, dl, dd, ol {margin:0}
+a {color:var(--ink); text-underline-offset:4px; text-decoration-color:#718085}
+a:hover {color:var(--accent); text-decoration-color:currentColor}
+:focus-visible {outline:2px solid var(--gold); outline-offset:4px}
+.skip {position:fixed; top:12px; left:12px; z-index:3; background:var(--bg); padding:8px; transform:translateY(-180%)}
+.skip:focus {transform:none}
+.wsp-bar {position:sticky; top:0; z-index:2; background:#030507e8; backdrop-filter:blur(16px)}
+.wsp-bar-in, .wsp-bar-links, .wsp-foot, .wsp-toc {display:flex; align-items:center; flex-wrap:wrap; gap:10px 24px}
+.wsp-bar-in, .wsp-foot {justify-content:space-between; font-size:15px}
+.wsp-bar-in {width:min(88%,1480px); min-height:58px; margin:auto; padding:10px 0}
+.wsp-bar-home {font-size:17px; font-weight:600}
+.wsp-bar a, .wsp-foot a, .wsp-toc a {text-decoration:none}
+.wsp-bar a:hover, .wsp-foot a:hover, .wsp-toc a:hover {text-decoration:underline}
+.wsp-details-main, .wsp-foot {width:min(89%,880px); margin:auto; overflow-wrap:anywhere}
+.wsp-details-main {padding:clamp(44px,8vw,108px) 0; scroll-margin-top:72px}
+.wsp-kicker {display:block; margin-bottom:12px; font-size:.9rem; color:var(--muted); letter-spacing:-.01em; font-weight:600}
+h1,h2,dt,strong {color:var(--ink); font-weight:600}
+h1,h2 {letter-spacing:-.044em; line-height:1.04; text-wrap:balance}
+h1 {font-size:clamp(2.45rem,6vw,4.55rem); max-width:19ch}
+h2 {font-size:clamp(1.85rem,4vw,2.7rem); margin-bottom:1.3rem}
+p,ol {max-width:68ch; text-wrap:pretty}
+h1 + p {font-size:1.12rem; line-height:1.45; margin:1.3rem 0 .9rem; max-width:62ch}
+header > a {color:var(--accent)}
+.wsp-toc {padding:1.1rem 0; border-block:1px solid var(--line); font-size:.9rem}
+.wsp-details-sec {padding-top:clamp(48px,6vw,80px); scroll-margin-top:50px}
+.wsp-details-sec :is(p,ol,dl) + :is(p,ol,dl) {margin-top:1rem}
+.wsp-limits {padding-left:1.2em}
+.wsp-limits li {margin-block:.5em; padding-left:.3em}
+.wsp-limits li::marker {color:var(--accent)}
+q {display:block; border-left:2px solid var(--accent); padding-left:1em; color:var(--ink)}
+.wsp-dl, .wsp-dl > div {display:grid; grid-template-columns:26% minmax(0,1fr); column-gap:5%}
+.wsp-dl > div {grid-column:1/-1}
+.wsp-dl dt, .wsp-dl dd {border-top:1px solid var(--line); padding:.85rem 0}
+#replay .wsp-dl {font-size:.92rem}
+.wsp-foot {border-top:1px solid var(--line); padding:26px 0 55px}
+@media (max-width:600px) {
+  .wsp-preprint-tag {display:none}
+  .wsp-bar-in {min-height:46px}
+  .wsp-dl, .wsp-dl > div {display:block}
+  .wsp-dl dt {padding:.8rem 0 .25rem}
+  .wsp-dl dd {padding:0 0 .85rem; border:0}
+  .wsp-toc {column-gap:18px}
+}
+@media print {
+  :root {color-scheme:light; --bg:white; --ink:black; --muted:#23282c; --accent:#075950; --gold:#744010; --line:#b8c0c4}
+  .wsp-bar, .wsp-foot, .wsp-toc {display:none}
+  h2,dt {break-after:avoid}
+  tr,figure {break-inside:avoid}
+}

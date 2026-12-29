@@ -1,0 +1,2192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Weight space programming | Nathan Park</title>
+<meta name="description" content="One model edits another: a frontier LLM inspects a small open-weight model and writes a new rule into its weights without retraining. Watch the study, then try one edit on made-up records. Research by Nathan Park.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="One model edits another.">
+<meta property="og:description" content="A frontier LLM edits a small open model's weights without retraining. Watch the study, then try one edit yourself.">
+<link rel="canonical" href="https://nathansjpark.github.io/wsp">
+<meta property="og:url" content="https://nathansjpark.github.io/wsp">
+<meta property="og:image" content="https://nathansjpark.github.io/wsp-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A model drawn as glass layers with one lit, titled Weight space programming">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<script>document.documentElement.classList.add("js")</script>
+<style>
+  /* Before the scroll steps start, show only the hero's words, so a phone never paints every scene's text at once.
+     Applies only when scripts run; with scripts off every scene stays readable. */
+  html.js:not([data-wsp-scene]) .wsp-scene:not([data-scene="hero"]) { visibility: hidden; }
+  /* With scripts off the pinned stage cannot follow the reader, so each scene carries its own still. */
+  html.js .wsp-still { display: none; }
+  .wsp-still { align-self: stretch; width: 100%; margin-top: 28px; }   /* the still sizes itself; it needs a full-width box */
+</style>
+<link rel="stylesheet" href="/wsp-stage.css">
+<link rel="stylesheet" href="/wsp-layout.css">
+</head>
+<body>
+<main id="main">
+  <div class="wsp-stage" id="wsp-stage"><div class="as-view as-still" data-mode="hero" data-beat="" data-on="true" style="--as-weight:8px">
+   <div class="as-beat"></div>
+   
+   <div class="as-art">
+    <div class="as-object" role="img" aria-label="Model schematic with 24 blocks. The edit targets neuron 2472 in block 15."><svg class="as-machine" viewBox="0 0 1000 460" aria-hidden="true" fill="none">
+  <defs>
+   <linearGradient id="as-hero-pane" x2=".84" y2="1">
+    <stop stop-color="#bbecff" stop-opacity=".32"/><stop offset=".12" stop-color="#508fae" stop-opacity=".12"/>
+    <stop offset=".36" stop-color="#0b202a" stop-opacity=".22"/><stop offset=".77" stop-color="#122026" stop-opacity=".15"/>
+    <stop offset=".97" stop-color="#51b1ad" stop-opacity=".14"/><stop offset="1" stop-color="#85fff7" stop-opacity=".42"/>
+   </linearGradient>
+   <linearGradient id="as-hero-rim" x1=".25" x2=".5" y2="1">
+    <stop stop-color="#e6fbff"/><stop offset=".07" stop-color="#8fdaf1"/><stop offset=".23" stop-color="#345778"/>
+    <stop offset=".38" stop-color="#192f3e"/><stop offset=".54" stop-color="#74c8d0"/>
+    <stop offset=".55" stop-color="#256e79"/><stop offset=".7" stop-color="#14242e"/>
+    <stop offset=".93" stop-color="#397984"/><stop offset="1" stop-color="#b1fff3"/>
+   </linearGradient>
+   <linearGradient id="as-hero-shine" x1="0" y1=".25" x2=".16" y2=".93">
+    <stop stop-color="#d7ffff" stop-opacity="0"/><stop offset=".4" stop-color="#78cee9" stop-opacity=".1"/>
+    <stop offset=".56" stop-color="#daffff" stop-opacity=".65"/>
+    <stop offset=".59" stop-color="#eaffff" stop-opacity=".05"/><stop offset="1" stop-color="#e5ffff" stop-opacity="0"/>
+   </linearGradient>
+   <radialGradient id="as-hero-amber">
+    <stop stop-color="#fffada"/><stop offset=".1" stop-color="#ffc05b" stop-opacity=".87"/>
+    <stop offset=".55" stop-color="#ff9b31" stop-opacity=".22"/><stop offset="1" stop-color="#ff9b31" stop-opacity=".05"/>
+   </radialGradient>
+   <linearGradient id="as-hero-gilt" x2=".1" y2="1">
+    <stop stop-color="#ffefbe"/><stop offset=".17" stop-color="#bb681f"/><stop offset=".5" stop-color="#fff7c6"/>
+    <stop offset=".83" stop-color="#bf6719"/><stop offset="1" stop-color="#fff9cd"/>
+   </linearGradient>
+   <linearGradient id="as-hero-gleam" x1="0" y1="0" x2=".62" y2=".66">
+    <stop stop-color="#f2ffff" stop-opacity=".34"/><stop offset=".45" stop-color="#bff3ff" stop-opacity=".07"/>
+    <stop offset="1" stop-color="#bff3ff" stop-opacity="0"/>
+   </linearGradient>
+   <filter id="as-hero-soft"><feGaussianBlur stdDeviation="1.2"/></filter>
+   <radialGradient id="as-hero-flare"><stop stop-color="white"/><stop offset=".045" stop-color="#fff6ba"/>
+    <stop offset=".23" stop-color="#ffbc54" stop-opacity=".65"/><stop offset="1" stop-color="#ff9400" stop-opacity="0"/>
+   </radialGradient>
+   <radialGradient id="as-hero-mist"><stop stop-color="#46ece9" stop-opacity=".32"/><stop offset="1" stop-color="#27e3eb" stop-opacity="0"/></radialGradient>
+   <pattern id="as-hero-cells" width="5" height="5" patternUnits="userSpaceOnUse">
+    <circle cx="2.5" cy="2.5" r="1.55" fill="#78d7cf"/>
+   </pattern>
+   <pattern id="as-hero-etch" width="13" height="13" patternUnits="userSpaceOnUse">
+    <circle cx="5" cy="5" r="1.25" fill="#9afcf5"/>
+   </pattern>
+   <g id="as-hero-glass">
+    <rect x="-150" y="-186" width="320" height="380" rx="10" stroke="url(#as-hero-rim)" stroke-width="2.4" opacity=".55"/>
+    <path d="M-157 188L-146 192L166 192L159 188Z M159 188L169 192V-176L159 -185Z" fill="url(#as-hero-rim)" opacity=".48"/>
+    <rect x="-160" y="-190" width="320" height="380" rx="10" fill="url(#as-hero-pane)" stroke="url(#as-hero-rim)" stroke-width="2.2"/>
+    <path d="M-157 -187H-10L-157 -20Z" fill="url(#as-hero-gleam)"/>
+    <rect x="-154" y="-184" width="308" height="368" rx="7" stroke="#c9fbff" stroke-opacity=".12"/>
+    <path d="M-159 -68V-180Q-159 -189 -150 -189H-26 M160 151V180Q160 190 150 190H60" stroke="#efffff" stroke-width="1.3"/>
+   </g>
+   <linearGradient id="as-hero-fade" x2="0" y2="1">
+     <stop stop-color="white" stop-opacity=".56"/><stop offset=".38" stop-color="white" stop-opacity=".17"/>
+     <stop offset="1" stop-color="white" stop-opacity="0"/>
+   </linearGradient>
+   <mask id="as-hero-ground" maskUnits="userSpaceOnUse" x="-170" y="194" width="350" height="105">
+     <rect x="-170" y="194" width="350" height="105" fill="url(#as-hero-fade)"/>
+   </mask>
+   <filter id="as-hero-diffuse"><feGaussianBlur stdDeviation="1.3 2.3"/></filter>
+   <linearGradient id="as-hero-out" gradientUnits="userSpaceOnUse" x1="516.7338374291115" x2="1000" y1="0" y2="0">
+     <stop stop-color="#fffef3"/><stop offset=".17" stop-color="#ffe6a1"/>
+     <stop offset=".74" stop-color="#ffb74c"/><stop offset="1" stop-color="#ffcc80" stop-opacity=".18"/>
+   </linearGradient>
+  </defs>
+  <g class="as-flow">
+    <ellipse cx="510" cy="373" rx="470" ry="65" transform="rotate(9 510 373)" fill="url(#as-hero-mist)" opacity=".36"/>
+    <ellipse cx="516.7338374291115" cy="363.33870699432896" rx="145" ry="45" fill="url(#as-hero-flare)" class="as-lit" fill-opacity=".49"/>
+    <!-- Reflect in pane coordinates so every lower bevel meets its own reflection. -->
+    <g filter="url(#as-hero-diffuse)">
+     <g transform="matrix(0.16904373378450013 -0.16759928398676913 0 0.5845287640627452 86 182.88)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.17888535905298092 -0.17091896110971214 0 0.5978608527655306 111.55463137996219 184.92437051039698)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.18897566981801853 -0.17419873312642664 0 0.611192941468316 137.59243856332702 187.00739508506615)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.19931284593871987 -0.17743751094185556 0 0.6245250301711013 164.1134215500945 189.12907372400755)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.2098950160118071 -0.18063421191775553 0 0.6378571188738866 191.11758034026462 191.28940642722117)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.2207202576425249 -0.18378776005683545 0 0.6511892075766721 218.60491493383742 193.488393194707)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.23178659772329638 -0.18689708618598758 0 0.6645212962794574 246.57542533081283 195.72603402646502)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.24309201272009065 -0.1899611281385855 0 0.6778533849822427 275.02911153119095 198.00232892249528)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.2546344289664649 -0.19297883093582296 0 0.6911854736850281 303.9659735349716 200.31727788279773)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.26641172296524135 -0.19594914696706792 0 0.7045175623878135 333.38601134215503 202.6708809073724)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.27842172169778184 -0.19887103616920634 0 0.7178496510905987 363.289224952741 205.06313799621927)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.2906622029408164 -0.20174346620495065 0 0.7311817397933842 393.6756143667297 207.49404914933837)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.3031308955907859 -0.20456541264008665 0 0.7445138284961695 424.54517958412094 209.96361436672967)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.3158254799956568 -0.20733585911963529 0 0.7578459171989548 455.8979206049149 212.4718336483932)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.3287435882941632 -0.21005379754290276 0 0.7711780059017402 516.7338374291115 217.33870699432893)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        <rect class="as-lit" x="-160" y="-190" width="320" height="380" rx="10" fill="url(#as-hero-amber)" stroke="url(#as-hero-gilt)" stroke-width="6"/>
+       </g>
+     </g><g transform="matrix(0.3418828047624296 -0.21271822823739486 0 0.7845100946045256 578.0529300567107 222.24423440453685)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.35524066616793526 -0.21532816013157105 0 0.7978421833073109 610.8551984877126 224.86841587901702)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.3688146621307645 -0.2178826109264132 0 0.8111742720100962 644.140642722117 227.53125141776937)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.38260223549210337 -0.22038060726578487 0 0.8245063607128816 677.9092627599244 230.23274102079395)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.39660078268992865 -0.2228211849055568 0 0.837838449415667 712.1610586011342 232.97288468809074)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.4108076541418433 -0.22520338888147468 0 0.8511705381184523 746.8960302457467 235.75168241965974)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.42522015463500457 -0.22752627367574477 0 0.8645026268212377 782.1141776937618 238.56913421550095)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.4398355437230962 -0.22978890338231475 0 0.877834715524023 817.8155009451796 241.42524007561437)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.45465103613029056 -0.2319903518708243 0 0.8911668042268083 854 244.32)" mask="url(#as-hero-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-hero-glass"/>
+        
+       </g>
+     </g>
+    </g>
+  </g>
+  <g class="as-plate" transform="matrix(0.16904373378450013 -0.16759928398676913 0 0.5845287640627452 86 182.88)">
+      <g opacity="0.52" filter="url(#as-hero-soft)">
+       <use href="#as-hero-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.17888535905298092 -0.17091896110971214 0 0.5978608527655306 111.55463137996219 184.92437051039698)">
+      <g opacity="0.5408695652173913" filter="url(#as-hero-soft)">
+       <use href="#as-hero-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.18897566981801853 -0.17419873312642664 0 0.611192941468316 137.59243856332702 187.00739508506615)">
+      <g opacity="0.5617391304347826" filter="url(#as-hero-soft)">
+       <use href="#as-hero-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.19931284593871987 -0.17743751094185556 0 0.6245250301711013 164.1134215500945 189.12907372400755)">
+      <g opacity="0.5826086956521739" >
+       <use href="#as-hero-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.2098950160118071 -0.18063421191775553 0 0.6378571188738866 191.11758034026462 191.28940642722117)">
+      <g opacity="0.6034782608695652" >
+       <use href="#as-hero-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.2207202576425249 -0.18378776005683545 0 0.6511892075766721 218.60491493383742 193.488393194707)">
+      <g opacity="0.6243478260869565" >
+       <use href="#as-hero-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.23178659772329638 -0.18689708618598758 0 0.6645212962794574 246.57542533081283 195.72603402646502)">
+      <g opacity="0.6452173913043479" >
+       <use href="#as-hero-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.24309201272009065 -0.1899611281385855 0 0.6778533849822427 275.02911153119095 198.00232892249528)">
+      <g opacity="0.6660869565217391" >
+       <use href="#as-hero-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.2546344289664649 -0.19297883093582296 0 0.6911854736850281 303.9659735349716 200.31727788279773)">
+      <g opacity="0.6869565217391305" >
+       <use href="#as-hero-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.26641172296524135 -0.19594914696706792 0 0.7045175623878135 333.38601134215503 202.6708809073724)">
+      <g opacity="0.7078260869565218" >
+       <use href="#as-hero-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.27842172169778184 -0.19887103616920634 0 0.7178496510905987 363.289224952741 205.06313799621927)">
+      <g opacity="0.7286956521739131" >
+       <use href="#as-hero-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.2906622029408164 -0.20174346620495065 0 0.7311817397933842 393.6756143667297 207.49404914933837)">
+      <g opacity="0.7495652173913043" >
+       <use href="#as-hero-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.3031308955907859 -0.20456541264008665 0 0.7445138284961695 424.54517958412094 209.96361436672967)">
+      <g opacity="0.7704347826086957" >
+       <use href="#as-hero-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.3158254799956568 -0.20733585911963529 0 0.7578459171989548 455.8979206049149 212.4718336483932)">
+      <g opacity="0.7913043478260869" >
+       <use href="#as-hero-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate as-focus" transform="matrix(0.3287435882941632 -0.21005379754290276 0 0.7711780059017402 516.7338374291115 217.33870699432893)">
+      <g opacity="0.8121739130434783" >
+       <use href="#as-hero-glass"/>
+       
+      </g>
+      <g class="as-lit">
+        <rect x="-160" y="-190" width="320" height="380" rx="10" fill="#ffae45" fill-opacity=".13"/>
+        <rect x="-160" y="-190" width="320" height="380" rx="10" fill="url(#as-hero-amber)" stroke="url(#as-hero-gilt)" stroke-width="4"/>
+        <path d="M-157 -187H-10L-157 -20Z" fill="url(#as-hero-gleam)" opacity=".8"/>
+        <rect x="-152" y="-186" width="320" height="380" rx="10" stroke="url(#as-hero-gilt)" stroke-width="1.4"/>
+      </g>
+      <g class="as-field">
+       <rect x="-165" y="-195" width="330" height="390" rx="12" fill="#061c20" stroke="#75d5cd" stroke-opacity=".55"/>
+       <rect x="-160" y="-190" width="320" height="380" fill="url(#as-hero-cells)"/>
+      </g>
+      <g transform="translate(42.5 2.5)">
+       <circle r="62" class="as-lit" fill="url(#as-hero-flare)"/>
+       <circle r="2.4" fill="currentColor"/>
+       <g class="as-field">
+        <path d="M-12 -5V-12H-5M5 -12H12V-5M12 5V12H5M-5 12H-12V5" stroke="currentColor" stroke-width="2" fill="none"/>
+        <path d="M12 -12L90 -107H165" stroke="currentColor" stroke-width="1.8" fill="none"/>
+       </g>
+      </g>
+    </g><g class="as-plate" transform="matrix(0.3418828047624296 -0.21271822823739486 0 0.7845100946045256 578.0529300567107 222.24423440453685)">
+      <g opacity="0.8330434782608696" >
+       <use href="#as-hero-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.35524066616793526 -0.21532816013157105 0 0.7978421833073109 610.8551984877126 224.86841587901702)">
+      <g opacity="0.8539130434782609" >
+       <use href="#as-hero-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.3688146621307645 -0.2178826109264132 0 0.8111742720100962 644.140642722117 227.53125141776937)">
+      <g opacity="0.8747826086956522" >
+       <use href="#as-hero-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-hero-shine)" opacity="0.22883669669459084"/>
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.38260223549210337 -0.22038060726578487 0 0.8245063607128816 677.9092627599244 230.23274102079395)">
+      <g opacity="0.8956521739130435" >
+       <use href="#as-hero-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-hero-shine)" opacity="0.441170946057488"/>
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.39660078268992865 -0.2228211849055568 0 0.837838449415667 712.1610586011342 232.97288468809074)">
+      <g opacity="0.9165217391304348" >
+       <use href="#as-hero-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-hero-shine)" opacity="0.57141354560694"/>
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.4108076541418433 -0.22520338888147468 0 0.8511705381184523 746.8960302457467 235.75168241965974)">
+      <g opacity="0.9373913043478261" >
+       <use href="#as-hero-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-hero-shine)" opacity="0.595329377485451"/>
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.42522015463500457 -0.22752627367574477 0 0.8645026268212377 782.1141776937618 238.56913421550095)">
+      <g opacity="0.9582608695652174" >
+       <use href="#as-hero-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-hero-shine)" opacity="0.508468261750047"/>
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.4398355437230962 -0.22978890338231475 0 0.877834715524023 817.8155009451796 241.42524007561437)">
+      <g opacity="0.9791304347826086" >
+       <use href="#as-hero-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-hero-shine)" opacity="0.3269930313322204"/>
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.45465103613029056 -0.2319903518708243 0 0.8911668042268083 854 244.32)">
+      <g opacity="1" >
+       <use href="#as-hero-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-hero-shine)" opacity="0.08467200483592006"/>
+      </g>
+      
+    </g>
+  <g class="as-flow" transform="translate(0 176) skewY(4.574)">
+    <ellipse cx="500" rx="545" ry="116" fill="url(#as-hero-mist)" opacity=".45"/>
+    <ellipse cx="500" rx="525" ry="12" fill="url(#as-hero-mist)"/>
+    <path d="M0 0H1000" stroke="#bfffff" stroke-width="1.7" class="as-ray"/>
+    <g transform="translate(86 0) scale(0.5352208835341365)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.08534136546184737"/>
+       </g><g transform="translate(111.55463137996219 0) scale(0.5594476581451764)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.09120171673819742"/>
+       </g><g transform="translate(137.59243856332702 0) scale(0.5842336205169304)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.09792626728110598"/>
+       </g><g transform="translate(164.1134215500945 0) scale(0.6097123080250919)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.10572139303482589"/>
+       </g><g transform="translate(191.11758034026462 0) scale(0.636063454759107)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.11486486486486484"/>
+       </g><g transform="translate(218.60491493383742 0) scale(0.6635348597890404)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.1257396449704142"/>
+       </g><g transform="translate(246.57542533081283 0) scale(0.6924779766979255)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.1388888888888889"/>
+       </g><g transform="translate(275.02911153119095 0) scale(0.7234084417645192)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.1551094890510949"/>
+       </g><g transform="translate(303.9659735349716 0) scale(0.7571146245059288)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.1756198347107438"/>
+       </g><g transform="translate(333.38601134215503 0) scale(0.7948654244306418)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.20238095238095236"/>
+       </g><g transform="translate(363.289224952741 0) scale(0.8388422081094283)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.23876404494382023"/>
+       </g><g transform="translate(393.6756143667297 0) scale(0.8931387730792137)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.2910958904109589"/>
+       </g><g transform="translate(424.54517958412094 0) scale(0.9664454614797864)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.37280701754385964"/>
+       </g><g transform="translate(455.8979206049149 0) scale(1.0810180275715802)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.5182926829268293"/>
+       </g><g transform="translate(516.7338374291115 0) scale(1.3160869565217392)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.85"/>
+       </g><g transform="translate(578.0529300567107 0) scale(1.1218875927889713)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.5182926829268293"/>
+       </g><g transform="translate(610.8551984877126 0) scale(1.048184591914569)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.37280701754385964"/>
+       </g><g transform="translate(644.140642722117 0) scale(1.0157474687313877)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.2910958904109589"/>
+       </g><g transform="translate(677.9092627599244 0) scale(1.0023204689789937)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.23876404494382023"/>
+       </g><g transform="translate(712.1610586011342 0) scale(0.9992132505175984)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.20238095238095236"/>
+       </g><g transform="translate(746.8960302457467 0) scale(1.0023320158102766)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.1756198347107438"/>
+       </g><g transform="translate(782.1141776937618 0) scale(1.0094953982862582)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.1551094890510949"/>
+       </g><g transform="translate(817.8155009451796 0) scale(1.019434498437056)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.1388888888888889"/>
+       </g><g transform="translate(854 0) scale(1.031360946745562)">
+        <ellipse rx="36" ry="68" fill="url(#as-hero-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-hero-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-hero-flare)" opacity="0.1257396449704142"/>
+       </g>
+    <g class="as-lit">
+      <path d="M516.7338374291115 -5L1000 -2V2L516.7338374291115 5Z" fill="url(#as-hero-out)" opacity=".38" filter="url(#as-hero-diffuse)"/>
+      <path d="M516.7338374291115 -1.9L1000 -.6V.6L516.7338374291115 1.9Z" fill="url(#as-hero-out)"/>
+      <ellipse cx="516.7338374291115" rx="156" ry="112" fill="url(#as-hero-flare)"/>
+      <ellipse cx="516.7338374291115" rx="74" ry="5" fill="url(#as-hero-flare)"/>
+      <circle cx="516.7338374291115" r="4" fill="white"/>
+    </g>
+    <path class="as-trace" d="M0 0H1000" pathLength="100" stroke="white" stroke-width="5"/>
+  </g>
+  <g class="as-field">
+    <text x="555" y="115" fill="currentColor" font-size="39" font-weight="600">Neuron 2472</text>
+    <text x="555" y="160" fill="#b4c7c9" font-size="30">Block 15 of 24</text>
+    <g transform="translate(555 210)">
+      <rect width="112" height="80" fill="url(#as-hero-etch)" stroke="#4f8786" rx="5"/>
+      <path d="M0 44H112" class="as-input" stroke="currentColor" stroke-width="7"/>
+    </g><g transform="translate(690 210)">
+      <rect width="112" height="80" fill="url(#as-hero-etch)" stroke="#4f8786" rx="5"/>
+      <path d="M0 44H112" class="as-input" stroke="currentColor" stroke-width="7"/>
+    </g><g transform="translate(825 210)">
+      <rect width="112" height="80" fill="url(#as-hero-etch)" stroke="#4f8786" rx="5"/>
+      <path d="M55 0V80" class="as-output" stroke="currentColor" stroke-width="7"/>
+    </g>
+    <text x="680" y="335" text-anchor="middle" fill="#dceeed" font-size="28">Input rows</text>
+    <text x="880" y="335" text-anchor="middle" fill="#dceeed" font-size="28">Output</text>
+  </g>
+ </svg></div>
+    <div class="as-example">
+     <div class="as-pick"><button type="button" data-act="prev" aria-label="Previous example"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button><span>Made-up example <b>A</b></span><button type="button" data-act="next" aria-label="Next example"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button></div>
+     <span class="as-axis">Weight (kg) by age</span>
+     <div class="as-chart" data-example="0">
+    <svg viewBox="0 0 300 156" role="img" aria-label="Weight in kilograms by age in years. 9.4% drop.">
+      <path d="M42 22H286 M42 118H286" stroke="#668a8a" stroke-dasharray="3 5" fill="none"/>
+      <g fill="#b8cbcb" font-size="17"><text x="1" y="28">23</text><text x="1" y="124">17</text>
+        <text x="42" y="148">4 yr</text><text x="285" y="148" text-anchor="end">7 yr</text></g>
+      <polyline points="42,114.80000000000001 82.5,90.80000000000001 123,66.80000000000001 163.5,49.19999999999999 204,81.19999999999999 244.5,62 285,34.80000000000001" fill="none" stroke="#70eddf" stroke-width="3.2"/>
+      <polyline points="163.5,49.19999999999999 204,81.19999999999999" fill="none" stroke="white" stroke-width="5"/>
+        <circle cx="204" cy="81.19999999999999" r="11" fill="none" stroke="white" stroke-width="1.7"/>
+      <circle cx="42" cy="114.80000000000001" r="4.5" fill="#effffc"/><circle cx="82.5" cy="90.80000000000001" r="4.5" fill="#effffc"/><circle cx="123" cy="66.80000000000001" r="4.5" fill="#effffc"/><circle cx="163.5" cy="49.19999999999999" r="4.5" fill="#effffc"/><circle cx="204" cy="81.19999999999999" r="4.5" fill="#effffc"/><circle cx="244.5" cy="62" r="4.5" fill="#effffc"/><circle cx="285" cy="34.80000000000001" r="4.5" fill="#effffc"/>
+    </svg>
+    <strong>9.4% drop</strong> · Flag expected
+  </div><div class="as-chart" hidden data-example="1">
+    <svg viewBox="0 0 300 156" role="img" aria-label="Weight in kilograms by age in years. 9.3% drop.">
+      <path d="M42 22H286 M42 118H286" stroke="#668a8a" stroke-dasharray="3 5" fill="none"/>
+      <g fill="#b8cbcb" font-size="17"><text x="1" y="28">28</text><text x="1" y="124">21</text>
+        <text x="42" y="148">5.9 yr</text><text x="285" y="148" text-anchor="end">9.4 yr</text></g>
+      <polyline points="42,82.34285714285713 111.42857142857143,112.51428571428573 146.14285714285714,100.17142857142856 180.85714285714286,86.45714285714286 215.57142857142858,72.74285714285713 250.28571428571428,54.9142857142857 285,32.971428571428575" fill="none" stroke="#70eddf" stroke-width="3.2"/>
+      <polyline points="42,82.34285714285713 111.42857142857143,112.51428571428573" fill="none" stroke="white" stroke-width="5"/>
+        <circle cx="111.42857142857143" cy="112.51428571428573" r="11" fill="none" stroke="white" stroke-width="1.7"/>
+      <circle cx="42" cy="82.34285714285713" r="4.5" fill="#effffc"/><circle cx="111.42857142857143" cy="112.51428571428573" r="4.5" fill="#effffc"/><circle cx="146.14285714285714" cy="100.17142857142856" r="4.5" fill="#effffc"/><circle cx="180.85714285714286" cy="86.45714285714286" r="4.5" fill="#effffc"/><circle cx="215.57142857142858" cy="72.74285714285713" r="4.5" fill="#effffc"/><circle cx="250.28571428571428" cy="54.9142857142857" r="4.5" fill="#effffc"/><circle cx="285" cy="32.971428571428575" r="4.5" fill="#effffc"/>
+    </svg>
+    <strong>9.3% drop</strong> · Flag expected
+  </div><div class="as-chart" hidden data-example="2">
+    <svg viewBox="0 0 300 156" role="img" aria-label="Weight in kilograms by age in years. 2.8% drop.">
+      <path d="M42 22H286 M42 118H286" stroke="#668a8a" stroke-dasharray="3 5" fill="none"/>
+      <g fill="#b8cbcb" font-size="17"><text x="1" y="28">27</text><text x="1" y="124">24</text>
+        <text x="42" y="148">7.5 yr</text><text x="285" y="148" text-anchor="end">9.5 yr</text></g>
+      <polyline points="42,102 102.75,73.20000000000005 163.5,95.60000000000002 224.25,66.79999999999995 285,34.799999999999955" fill="none" stroke="#70eddf" stroke-width="3.2"/>
+      <polyline points="102.75,73.20000000000005 163.5,95.60000000000002" fill="none" stroke="white" stroke-width="5"/>
+        <circle cx="163.5" cy="95.60000000000002" r="11" fill="none" stroke="white" stroke-width="1.7"/>
+      <circle cx="42" cy="102" r="4.5" fill="#effffc"/><circle cx="102.75" cy="73.20000000000005" r="4.5" fill="#effffc"/><circle cx="163.5" cy="95.60000000000002" r="4.5" fill="#effffc"/><circle cx="224.25" cy="66.79999999999995" r="4.5" fill="#effffc"/><circle cx="285" cy="34.799999999999955" r="4.5" fill="#effffc"/>
+    </svg>
+    <strong>2.8% drop</strong> · No flag expected
+  </div><div class="as-chart" hidden data-example="3">
+    <svg viewBox="0 0 300 156" role="img" aria-label="Weight in kilograms by age in years. Steady growth.">
+      <path d="M42 22H286 M42 118H286" stroke="#668a8a" stroke-dasharray="3 5" fill="none"/>
+      <g fill="#b8cbcb" font-size="17"><text x="1" y="28">33</text><text x="1" y="124">24</text>
+        <text x="42" y="148">7.4 yr</text><text x="285" y="148" text-anchor="end">10.9 yr</text></g>
+      <polyline points="42,118 76.71428571428572,107.33333333333333 111.42857142857143,97.73333333333335 146.14285714285714,81.73333333333335 180.85714285714286,63.59999999999999 250.28571428571428,36.93333333333332 285,27.33333333333333" fill="none" stroke="#70eddf" stroke-width="3.2"/>
+      
+      <circle cx="42" cy="118" r="4.5" fill="#effffc"/><circle cx="76.71428571428572" cy="107.33333333333333" r="4.5" fill="#effffc"/><circle cx="111.42857142857143" cy="97.73333333333335" r="4.5" fill="#effffc"/><circle cx="146.14285714285714" cy="81.73333333333335" r="4.5" fill="#effffc"/><circle cx="180.85714285714286" cy="63.59999999999999" r="4.5" fill="#effffc"/><circle cx="250.28571428571428" cy="36.93333333333332" r="4.5" fill="#effffc"/><circle cx="285" cy="27.33333333333333" r="4.5" fill="#effffc"/>
+    </svg>
+    <strong>Steady growth</strong> · No flag expected
+  </div>
+    </div>
+    <div class="as-answer"><span>Needs a recheck?</span>
+     <strong>Yes</strong><span class="as-verdict">Drop caught</span>
+    </div>
+    <div class="as-summary"><div class="as-pick"><button type="button" data-act="prev" aria-label="Previous example"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button><span>Made-up example <b>A</b></span><button type="button" data-act="next" aria-label="Next example"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button></div>
+      <span class="as-path">Recheck? <b>No → Yes</b></span>
+      <span class="as-state">Drop caught</span>
+    </div>
+    
+    
+    <span class="as-key">Weight schematic · 4,864 neurons</span>
+   </div>
+   <div class="as-console">
+    <div class="as-dial">
+      <label for="as-hero-dial">Edit strength <span>Full</span></label>
+      
+    </div>
+    <button class="as-replay" type="button" data-act="play"><span aria-hidden="true">▶</span> Replay signal</button>
+   </div>
+   <div class="as-note"><span>Replay of a real run · made-up records · no patient data</span><span>Qwen/Qwen2.5-0.5B-Instruct · seed 20261228</span></div>
+   <div role="status" class="as-status"></div>
+  </div></div>
+
+  <section class="wsp-scene" data-scene="hero">
+    <p class="wsp-eyebrow">Weight space programming</p>
+    <h1>One model edits another.</h1>
+    <p>An AI inspects a smaller model and <em>writes a new rule straight into its weights</em>, with no retraining.</p>
+    <p class="wsp-context">The setting: a small AI model reads children's growth records and flags any child a doctor should recheck. It kept missing one warning sign.</p>
+  </section>
+  <section class="wsp-scene" data-scene="read" data-beat="watch">
+    <div class="wsp-still"><div class="as-view as-still" data-mode="watch"><div class="as-beat">In the study</div><svg class="as-lab" data-lab="read" role="img" aria-label="Claude Opus reads internal activity from Gemma 4 through one tool." viewBox="0 0 640 390" fill="none">
+   <defs>
+    <linearGradient id="lab-read-glass" x2=".6" y2="1">
+     <stop stop-color="#d2ffff" stop-opacity=".45"/><stop offset=".34" stop-color="#18556e" stop-opacity=".38"/>
+     <stop offset=".77" stop-color="#08131c" stop-opacity=".66"/><stop offset="1" stop-color="#6ae9db" stop-opacity=".29"/>
+    </linearGradient>
+    <radialGradient id="lab-read-pool"><stop stop-color="#43e2e1" stop-opacity=".22"/><stop offset="1" stop-color="#29cebf" stop-opacity="0"/></radialGradient>
+   </defs>
+   
+    <g transform="translate(102 182)">
+     <circle r="114" fill="url(#lab-read-pool)"/>
+     <ellipse rx="59" ry="28" transform="rotate(0)" stroke="#91f6ea" stroke-opacity="0.25" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(12)" stroke="#91f6ea" stroke-opacity="0.29" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(24)" stroke="#91f6ea" stroke-opacity="0.33" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(36)" stroke="#91f6ea" stroke-opacity="0.37" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(48)" stroke="#91f6ea" stroke-opacity="0.41000000000000003" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(60)" stroke="#91f6ea" stroke-opacity="0.45" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(72)" stroke="#91f6ea" stroke-opacity="0.49" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(84)" stroke="#91f6ea" stroke-opacity="0.53" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(96)" stroke="#91f6ea" stroke-opacity="0.5700000000000001" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(108)" stroke="#91f6ea" stroke-opacity="0.61" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(120)" stroke="#91f6ea" stroke-opacity="0.65" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(132)" stroke="#91f6ea" stroke-opacity="0.69" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(144)" stroke="#91f6ea" stroke-opacity="0.73" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(156)" stroke="#91f6ea" stroke-opacity="0.77" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(168)" stroke="#91f6ea" stroke-opacity="0.81" stroke-width="1.6"/>
+     <circle r="9" fill="#d6fffa" class="lab-core"/>
+    </g>
+    <text x="102" y="332" fill="#f4f7fa" font-size="24" font-weight="600" text-anchor="middle">Claude Opus</text>
+    
+    <g class="lab-new"><g transform="translate(520 182) scale(0.82)">
+    <ellipse rx="145" ry="152" fill="url(#lab-read-pool)"/>
+    <g transform="translate(-40 -6) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-read-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(-24 -4) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-read-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(-8 -2) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-read-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(8 0) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-read-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(24 2) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-read-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(40 4) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-read-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g>
+  </g><text x="520" y="332" fill="#f4f7fa" font-size="24" font-weight="600" text-anchor="middle">Gemma 4 · 2B</text></g>
+    <g class="lab-route lab-read">
+      <path class="lab-line" d="M460 159H167" pathLength="1" stroke="#91f6ea" stroke-width="3"/>
+      <path class="lab-head" d="M180 151l-14 8 14 8" stroke="#91f6ea" stroke-width="3"/>
+      <text x="312" y="98" fill="#91f6ea" font-size="23" font-weight="600" text-anchor="middle">Read activity</text>
+    </g>
+    <rect x="252" y="145" width="120" height="74" rx="37" fill="#0c1c23" stroke="#5d858d" stroke-width="2"/>
+    <text x="312" y="190" fill="#efffff" font-size="23" font-weight="600" text-anchor="middle">One tool</text>
+    
+   
+  </svg></div></div>
+    <p class="wsp-eyebrow">In the study</p>
+    <h2>First, it reads inside.</h2>
+    <p>Claude Opus gets one tool for working on the small model, Gemma 4: run it on practice records and <em>read its internal activity</em>.</p>
+  </section>
+  <section class="wsp-scene" data-scene="read" data-beat="try">
+    <div class="wsp-still"><div class="as-view as-still" data-mode="misses" data-beat="try" data-on="true" style="--as-weight:8px">
+   <div class="as-beat">Try it · scripted replay · made-up records</div>
+   
+   <div class="as-art">
+    <div class="as-object" role="img" aria-label="Model schematic with 24 blocks. The edit targets neuron 2472 in block 15."><svg class="as-machine" viewBox="0 0 1000 460" aria-hidden="true" fill="none">
+  <defs>
+   <linearGradient id="as-misses-pane" x2=".84" y2="1">
+    <stop stop-color="#bbecff" stop-opacity=".32"/><stop offset=".12" stop-color="#508fae" stop-opacity=".12"/>
+    <stop offset=".36" stop-color="#0b202a" stop-opacity=".22"/><stop offset=".77" stop-color="#122026" stop-opacity=".15"/>
+    <stop offset=".97" stop-color="#51b1ad" stop-opacity=".14"/><stop offset="1" stop-color="#85fff7" stop-opacity=".42"/>
+   </linearGradient>
+   <linearGradient id="as-misses-rim" x1=".25" x2=".5" y2="1">
+    <stop stop-color="#e6fbff"/><stop offset=".07" stop-color="#8fdaf1"/><stop offset=".23" stop-color="#345778"/>
+    <stop offset=".38" stop-color="#192f3e"/><stop offset=".54" stop-color="#74c8d0"/>
+    <stop offset=".55" stop-color="#256e79"/><stop offset=".7" stop-color="#14242e"/>
+    <stop offset=".93" stop-color="#397984"/><stop offset="1" stop-color="#b1fff3"/>
+   </linearGradient>
+   <linearGradient id="as-misses-shine" x1="0" y1=".25" x2=".16" y2=".93">
+    <stop stop-color="#d7ffff" stop-opacity="0"/><stop offset=".4" stop-color="#78cee9" stop-opacity=".1"/>
+    <stop offset=".56" stop-color="#daffff" stop-opacity=".65"/>
+    <stop offset=".59" stop-color="#eaffff" stop-opacity=".05"/><stop offset="1" stop-color="#e5ffff" stop-opacity="0"/>
+   </linearGradient>
+   <radialGradient id="as-misses-amber">
+    <stop stop-color="#fffada"/><stop offset=".1" stop-color="#ffc05b" stop-opacity=".87"/>
+    <stop offset=".55" stop-color="#ff9b31" stop-opacity=".22"/><stop offset="1" stop-color="#ff9b31" stop-opacity=".05"/>
+   </radialGradient>
+   <linearGradient id="as-misses-gilt" x2=".1" y2="1">
+    <stop stop-color="#ffefbe"/><stop offset=".17" stop-color="#bb681f"/><stop offset=".5" stop-color="#fff7c6"/>
+    <stop offset=".83" stop-color="#bf6719"/><stop offset="1" stop-color="#fff9cd"/>
+   </linearGradient>
+   <linearGradient id="as-misses-gleam" x1="0" y1="0" x2=".62" y2=".66">
+    <stop stop-color="#f2ffff" stop-opacity=".34"/><stop offset=".45" stop-color="#bff3ff" stop-opacity=".07"/>
+    <stop offset="1" stop-color="#bff3ff" stop-opacity="0"/>
+   </linearGradient>
+   <filter id="as-misses-soft"><feGaussianBlur stdDeviation="1.2"/></filter>
+   <radialGradient id="as-misses-flare"><stop stop-color="white"/><stop offset=".045" stop-color="#fff6ba"/>
+    <stop offset=".23" stop-color="#ffbc54" stop-opacity=".65"/><stop offset="1" stop-color="#ff9400" stop-opacity="0"/>
+   </radialGradient>
+   <radialGradient id="as-misses-mist"><stop stop-color="#46ece9" stop-opacity=".32"/><stop offset="1" stop-color="#27e3eb" stop-opacity="0"/></radialGradient>
+   <pattern id="as-misses-cells" width="5" height="5" patternUnits="userSpaceOnUse">
+    <circle cx="2.5" cy="2.5" r="1.55" fill="#78d7cf"/>
+   </pattern>
+   <pattern id="as-misses-etch" width="13" height="13" patternUnits="userSpaceOnUse">
+    <circle cx="5" cy="5" r="1.25" fill="#9afcf5"/>
+   </pattern>
+   <g id="as-misses-glass">
+    <rect x="-150" y="-186" width="320" height="380" rx="10" stroke="url(#as-misses-rim)" stroke-width="2.4" opacity=".55"/>
+    <path d="M-157 188L-146 192L166 192L159 188Z M159 188L169 192V-176L159 -185Z" fill="url(#as-misses-rim)" opacity=".48"/>
+    <rect x="-160" y="-190" width="320" height="380" rx="10" fill="url(#as-misses-pane)" stroke="url(#as-misses-rim)" stroke-width="2.2"/>
+    <path d="M-157 -187H-10L-157 -20Z" fill="url(#as-misses-gleam)"/>
+    <rect x="-154" y="-184" width="308" height="368" rx="7" stroke="#c9fbff" stroke-opacity=".12"/>
+    <path d="M-159 -68V-180Q-159 -189 -150 -189H-26 M160 151V180Q160 190 150 190H60" stroke="#efffff" stroke-width="1.3"/>
+   </g>
+   <linearGradient id="as-misses-fade" x2="0" y2="1">
+     <stop stop-color="white" stop-opacity=".56"/><stop offset=".38" stop-color="white" stop-opacity=".17"/>
+     <stop offset="1" stop-color="white" stop-opacity="0"/>
+   </linearGradient>
+   <mask id="as-misses-ground" maskUnits="userSpaceOnUse" x="-170" y="194" width="350" height="105">
+     <rect x="-170" y="194" width="350" height="105" fill="url(#as-misses-fade)"/>
+   </mask>
+   <filter id="as-misses-diffuse"><feGaussianBlur stdDeviation="1.3 2.3"/></filter>
+   <linearGradient id="as-misses-out" gradientUnits="userSpaceOnUse" x1="516.7338374291115" x2="1000" y1="0" y2="0">
+     <stop stop-color="#fffef3"/><stop offset=".17" stop-color="#ffe6a1"/>
+     <stop offset=".74" stop-color="#ffb74c"/><stop offset="1" stop-color="#ffcc80" stop-opacity=".18"/>
+   </linearGradient>
+  </defs>
+  <g class="as-flow">
+    <ellipse cx="510" cy="373" rx="470" ry="65" transform="rotate(9 510 373)" fill="url(#as-misses-mist)" opacity=".36"/>
+    <ellipse cx="516.7338374291115" cy="363.33870699432896" rx="145" ry="45" fill="url(#as-misses-flare)" class="as-lit" fill-opacity=".49"/>
+    <!-- Reflect in pane coordinates so every lower bevel meets its own reflection. -->
+    <g filter="url(#as-misses-diffuse)">
+     <g transform="matrix(0.16904373378450013 -0.16759928398676913 0 0.5845287640627452 86 182.88)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.17888535905298092 -0.17091896110971214 0 0.5978608527655306 111.55463137996219 184.92437051039698)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.18897566981801853 -0.17419873312642664 0 0.611192941468316 137.59243856332702 187.00739508506615)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.19931284593871987 -0.17743751094185556 0 0.6245250301711013 164.1134215500945 189.12907372400755)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.2098950160118071 -0.18063421191775553 0 0.6378571188738866 191.11758034026462 191.28940642722117)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.2207202576425249 -0.18378776005683545 0 0.6511892075766721 218.60491493383742 193.488393194707)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.23178659772329638 -0.18689708618598758 0 0.6645212962794574 246.57542533081283 195.72603402646502)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.24309201272009065 -0.1899611281385855 0 0.6778533849822427 275.02911153119095 198.00232892249528)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.2546344289664649 -0.19297883093582296 0 0.6911854736850281 303.9659735349716 200.31727788279773)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.26641172296524135 -0.19594914696706792 0 0.7045175623878135 333.38601134215503 202.6708809073724)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.27842172169778184 -0.19887103616920634 0 0.7178496510905987 363.289224952741 205.06313799621927)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.2906622029408164 -0.20174346620495065 0 0.7311817397933842 393.6756143667297 207.49404914933837)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.3031308955907859 -0.20456541264008665 0 0.7445138284961695 424.54517958412094 209.96361436672967)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.3158254799956568 -0.20733585911963529 0 0.7578459171989548 455.8979206049149 212.4718336483932)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.3287435882941632 -0.21005379754290276 0 0.7711780059017402 516.7338374291115 217.33870699432893)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        <rect class="as-lit" x="-160" y="-190" width="320" height="380" rx="10" fill="url(#as-misses-amber)" stroke="url(#as-misses-gilt)" stroke-width="6"/>
+       </g>
+     </g><g transform="matrix(0.3418828047624296 -0.21271822823739486 0 0.7845100946045256 578.0529300567107 222.24423440453685)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.35524066616793526 -0.21532816013157105 0 0.7978421833073109 610.8551984877126 224.86841587901702)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.3688146621307645 -0.2178826109264132 0 0.8111742720100962 644.140642722117 227.53125141776937)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.38260223549210337 -0.22038060726578487 0 0.8245063607128816 677.9092627599244 230.23274102079395)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.39660078268992865 -0.2228211849055568 0 0.837838449415667 712.1610586011342 232.97288468809074)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.4108076541418433 -0.22520338888147468 0 0.8511705381184523 746.8960302457467 235.75168241965974)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.42522015463500457 -0.22752627367574477 0 0.8645026268212377 782.1141776937618 238.56913421550095)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.4398355437230962 -0.22978890338231475 0 0.877834715524023 817.8155009451796 241.42524007561437)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.45465103613029056 -0.2319903518708243 0 0.8911668042268083 854 244.32)" mask="url(#as-misses-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-misses-glass"/>
+        
+       </g>
+     </g>
+    </g>
+  </g>
+  <g class="as-plate" transform="matrix(0.16904373378450013 -0.16759928398676913 0 0.5845287640627452 86 182.88)">
+      <g opacity="0.52" filter="url(#as-misses-soft)">
+       <use href="#as-misses-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.17888535905298092 -0.17091896110971214 0 0.5978608527655306 111.55463137996219 184.92437051039698)">
+      <g opacity="0.5408695652173913" filter="url(#as-misses-soft)">
+       <use href="#as-misses-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.18897566981801853 -0.17419873312642664 0 0.611192941468316 137.59243856332702 187.00739508506615)">
+      <g opacity="0.5617391304347826" filter="url(#as-misses-soft)">
+       <use href="#as-misses-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.19931284593871987 -0.17743751094185556 0 0.6245250301711013 164.1134215500945 189.12907372400755)">
+      <g opacity="0.5826086956521739" >
+       <use href="#as-misses-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.2098950160118071 -0.18063421191775553 0 0.6378571188738866 191.11758034026462 191.28940642722117)">
+      <g opacity="0.6034782608695652" >
+       <use href="#as-misses-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.2207202576425249 -0.18378776005683545 0 0.6511892075766721 218.60491493383742 193.488393194707)">
+      <g opacity="0.6243478260869565" >
+       <use href="#as-misses-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.23178659772329638 -0.18689708618598758 0 0.6645212962794574 246.57542533081283 195.72603402646502)">
+      <g opacity="0.6452173913043479" >
+       <use href="#as-misses-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.24309201272009065 -0.1899611281385855 0 0.6778533849822427 275.02911153119095 198.00232892249528)">
+      <g opacity="0.6660869565217391" >
+       <use href="#as-misses-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.2546344289664649 -0.19297883093582296 0 0.6911854736850281 303.9659735349716 200.31727788279773)">
+      <g opacity="0.6869565217391305" >
+       <use href="#as-misses-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.26641172296524135 -0.19594914696706792 0 0.7045175623878135 333.38601134215503 202.6708809073724)">
+      <g opacity="0.7078260869565218" >
+       <use href="#as-misses-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.27842172169778184 -0.19887103616920634 0 0.7178496510905987 363.289224952741 205.06313799621927)">
+      <g opacity="0.7286956521739131" >
+       <use href="#as-misses-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.2906622029408164 -0.20174346620495065 0 0.7311817397933842 393.6756143667297 207.49404914933837)">
+      <g opacity="0.7495652173913043" >
+       <use href="#as-misses-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.3031308955907859 -0.20456541264008665 0 0.7445138284961695 424.54517958412094 209.96361436672967)">
+      <g opacity="0.7704347826086957" >
+       <use href="#as-misses-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.3158254799956568 -0.20733585911963529 0 0.7578459171989548 455.8979206049149 212.4718336483932)">
+      <g opacity="0.7913043478260869" >
+       <use href="#as-misses-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate as-focus" transform="matrix(0.3287435882941632 -0.21005379754290276 0 0.7711780059017402 516.7338374291115 217.33870699432893)">
+      <g opacity="0.8121739130434783" >
+       <use href="#as-misses-glass"/>
+       
+      </g>
+      <g class="as-lit">
+        <rect x="-160" y="-190" width="320" height="380" rx="10" fill="#ffae45" fill-opacity=".13"/>
+        <rect x="-160" y="-190" width="320" height="380" rx="10" fill="url(#as-misses-amber)" stroke="url(#as-misses-gilt)" stroke-width="4"/>
+        <path d="M-157 -187H-10L-157 -20Z" fill="url(#as-misses-gleam)" opacity=".8"/>
+        <rect x="-152" y="-186" width="320" height="380" rx="10" stroke="url(#as-misses-gilt)" stroke-width="1.4"/>
+      </g>
+      <g class="as-field">
+       <rect x="-165" y="-195" width="330" height="390" rx="12" fill="#061c20" stroke="#75d5cd" stroke-opacity=".55"/>
+       <rect x="-160" y="-190" width="320" height="380" fill="url(#as-misses-cells)"/>
+      </g>
+      <g transform="translate(42.5 2.5)">
+       <circle r="62" class="as-lit" fill="url(#as-misses-flare)"/>
+       <circle r="2.4" fill="currentColor"/>
+       <g class="as-field">
+        <path d="M-12 -5V-12H-5M5 -12H12V-5M12 5V12H5M-5 12H-12V5" stroke="currentColor" stroke-width="2" fill="none"/>
+        <path d="M12 -12L90 -107H165" stroke="currentColor" stroke-width="1.8" fill="none"/>
+       </g>
+      </g>
+    </g><g class="as-plate" transform="matrix(0.3418828047624296 -0.21271822823739486 0 0.7845100946045256 578.0529300567107 222.24423440453685)">
+      <g opacity="0.8330434782608696" >
+       <use href="#as-misses-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.35524066616793526 -0.21532816013157105 0 0.7978421833073109 610.8551984877126 224.86841587901702)">
+      <g opacity="0.8539130434782609" >
+       <use href="#as-misses-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.3688146621307645 -0.2178826109264132 0 0.8111742720100962 644.140642722117 227.53125141776937)">
+      <g opacity="0.8747826086956522" >
+       <use href="#as-misses-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-misses-shine)" opacity="0.22883669669459084"/>
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.38260223549210337 -0.22038060726578487 0 0.8245063607128816 677.9092627599244 230.23274102079395)">
+      <g opacity="0.8956521739130435" >
+       <use href="#as-misses-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-misses-shine)" opacity="0.441170946057488"/>
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.39660078268992865 -0.2228211849055568 0 0.837838449415667 712.1610586011342 232.97288468809074)">
+      <g opacity="0.9165217391304348" >
+       <use href="#as-misses-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-misses-shine)" opacity="0.57141354560694"/>
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.4108076541418433 -0.22520338888147468 0 0.8511705381184523 746.8960302457467 235.75168241965974)">
+      <g opacity="0.9373913043478261" >
+       <use href="#as-misses-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-misses-shine)" opacity="0.595329377485451"/>
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.42522015463500457 -0.22752627367574477 0 0.8645026268212377 782.1141776937618 238.56913421550095)">
+      <g opacity="0.9582608695652174" >
+       <use href="#as-misses-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-misses-shine)" opacity="0.508468261750047"/>
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.4398355437230962 -0.22978890338231475 0 0.877834715524023 817.8155009451796 241.42524007561437)">
+      <g opacity="0.9791304347826086" >
+       <use href="#as-misses-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-misses-shine)" opacity="0.3269930313322204"/>
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(0.45465103613029056 -0.2319903518708243 0 0.8911668042268083 854 244.32)">
+      <g opacity="1" >
+       <use href="#as-misses-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-misses-shine)" opacity="0.08467200483592006"/>
+      </g>
+      
+    </g>
+  <g class="as-flow" transform="translate(0 176) skewY(4.574)">
+    <ellipse cx="500" rx="545" ry="116" fill="url(#as-misses-mist)" opacity=".45"/>
+    <ellipse cx="500" rx="525" ry="12" fill="url(#as-misses-mist)"/>
+    <path d="M0 0H1000" stroke="#bfffff" stroke-width="1.7" class="as-ray"/>
+    <g transform="translate(86 0) scale(0.5352208835341365)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.08534136546184737"/>
+       </g><g transform="translate(111.55463137996219 0) scale(0.5594476581451764)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.09120171673819742"/>
+       </g><g transform="translate(137.59243856332702 0) scale(0.5842336205169304)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.09792626728110598"/>
+       </g><g transform="translate(164.1134215500945 0) scale(0.6097123080250919)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.10572139303482589"/>
+       </g><g transform="translate(191.11758034026462 0) scale(0.636063454759107)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.11486486486486484"/>
+       </g><g transform="translate(218.60491493383742 0) scale(0.6635348597890404)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.1257396449704142"/>
+       </g><g transform="translate(246.57542533081283 0) scale(0.6924779766979255)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.1388888888888889"/>
+       </g><g transform="translate(275.02911153119095 0) scale(0.7234084417645192)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.1551094890510949"/>
+       </g><g transform="translate(303.9659735349716 0) scale(0.7571146245059288)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.1756198347107438"/>
+       </g><g transform="translate(333.38601134215503 0) scale(0.7948654244306418)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.20238095238095236"/>
+       </g><g transform="translate(363.289224952741 0) scale(0.8388422081094283)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.23876404494382023"/>
+       </g><g transform="translate(393.6756143667297 0) scale(0.8931387730792137)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.2910958904109589"/>
+       </g><g transform="translate(424.54517958412094 0) scale(0.9664454614797864)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.37280701754385964"/>
+       </g><g transform="translate(455.8979206049149 0) scale(1.0810180275715802)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.5182926829268293"/>
+       </g><g transform="translate(516.7338374291115 0) scale(1.3160869565217392)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.85"/>
+       </g><g transform="translate(578.0529300567107 0) scale(1.1218875927889713)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.5182926829268293"/>
+       </g><g transform="translate(610.8551984877126 0) scale(1.048184591914569)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.37280701754385964"/>
+       </g><g transform="translate(644.140642722117 0) scale(1.0157474687313877)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.2910958904109589"/>
+       </g><g transform="translate(677.9092627599244 0) scale(1.0023204689789937)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.23876404494382023"/>
+       </g><g transform="translate(712.1610586011342 0) scale(0.9992132505175984)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.20238095238095236"/>
+       </g><g transform="translate(746.8960302457467 0) scale(1.0023320158102766)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.1756198347107438"/>
+       </g><g transform="translate(782.1141776937618 0) scale(1.0094953982862582)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.1551094890510949"/>
+       </g><g transform="translate(817.8155009451796 0) scale(1.019434498437056)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.1388888888888889"/>
+       </g><g transform="translate(854 0) scale(1.031360946745562)">
+        <ellipse rx="36" ry="68" fill="url(#as-misses-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-misses-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-misses-flare)" opacity="0.1257396449704142"/>
+       </g>
+    <g class="as-lit">
+      <path d="M516.7338374291115 -5L1000 -2V2L516.7338374291115 5Z" fill="url(#as-misses-out)" opacity=".38" filter="url(#as-misses-diffuse)"/>
+      <path d="M516.7338374291115 -1.9L1000 -.6V.6L516.7338374291115 1.9Z" fill="url(#as-misses-out)"/>
+      <ellipse cx="516.7338374291115" rx="156" ry="112" fill="url(#as-misses-flare)"/>
+      <ellipse cx="516.7338374291115" rx="74" ry="5" fill="url(#as-misses-flare)"/>
+      <circle cx="516.7338374291115" r="4" fill="white"/>
+    </g>
+    <path class="as-trace" d="M0 0H1000" pathLength="100" stroke="white" stroke-width="5"/>
+  </g>
+  <g class="as-field">
+    <text x="555" y="115" fill="currentColor" font-size="39" font-weight="600">Neuron 2472</text>
+    <text x="555" y="160" fill="#b4c7c9" font-size="30">Block 15 of 24</text>
+    <g transform="translate(555 210)">
+      <rect width="112" height="80" fill="url(#as-misses-etch)" stroke="#4f8786" rx="5"/>
+      <path d="M0 44H112" class="as-input" stroke="currentColor" stroke-width="7"/>
+    </g><g transform="translate(690 210)">
+      <rect width="112" height="80" fill="url(#as-misses-etch)" stroke="#4f8786" rx="5"/>
+      <path d="M0 44H112" class="as-input" stroke="currentColor" stroke-width="7"/>
+    </g><g transform="translate(825 210)">
+      <rect width="112" height="80" fill="url(#as-misses-etch)" stroke="#4f8786" rx="5"/>
+      <path d="M55 0V80" class="as-output" stroke="currentColor" stroke-width="7"/>
+    </g>
+    <text x="680" y="335" text-anchor="middle" fill="#dceeed" font-size="28">Input rows</text>
+    <text x="880" y="335" text-anchor="middle" fill="#dceeed" font-size="28">Output</text>
+  </g>
+ </svg></div>
+    <div class="as-example">
+     <div class="as-pick"><button type="button" data-act="prev" aria-label="Previous example"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button><span>Made-up example <b>A</b></span><button type="button" data-act="next" aria-label="Next example"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button></div>
+     <span class="as-axis">Weight (kg) by age</span>
+     <div class="as-chart" data-example="0">
+    <svg viewBox="0 0 300 156" role="img" aria-label="Weight in kilograms by age in years. 9.4% drop.">
+      <path d="M42 22H286 M42 118H286" stroke="#668a8a" stroke-dasharray="3 5" fill="none"/>
+      <g fill="#b8cbcb" font-size="17"><text x="1" y="28">23</text><text x="1" y="124">17</text>
+        <text x="42" y="148">4 yr</text><text x="285" y="148" text-anchor="end">7 yr</text></g>
+      <polyline points="42,114.80000000000001 82.5,90.80000000000001 123,66.80000000000001 163.5,49.19999999999999 204,81.19999999999999 244.5,62 285,34.80000000000001" fill="none" stroke="#70eddf" stroke-width="3.2"/>
+      <polyline points="163.5,49.19999999999999 204,81.19999999999999" fill="none" stroke="white" stroke-width="5"/>
+        <circle cx="204" cy="81.19999999999999" r="11" fill="none" stroke="white" stroke-width="1.7"/>
+      <circle cx="42" cy="114.80000000000001" r="4.5" fill="#effffc"/><circle cx="82.5" cy="90.80000000000001" r="4.5" fill="#effffc"/><circle cx="123" cy="66.80000000000001" r="4.5" fill="#effffc"/><circle cx="163.5" cy="49.19999999999999" r="4.5" fill="#effffc"/><circle cx="204" cy="81.19999999999999" r="4.5" fill="#effffc"/><circle cx="244.5" cy="62" r="4.5" fill="#effffc"/><circle cx="285" cy="34.80000000000001" r="4.5" fill="#effffc"/>
+    </svg>
+    <strong>9.4% drop</strong> · Flag expected
+  </div><div class="as-chart" hidden data-example="1">
+    <svg viewBox="0 0 300 156" role="img" aria-label="Weight in kilograms by age in years. 9.3% drop.">
+      <path d="M42 22H286 M42 118H286" stroke="#668a8a" stroke-dasharray="3 5" fill="none"/>
+      <g fill="#b8cbcb" font-size="17"><text x="1" y="28">28</text><text x="1" y="124">21</text>
+        <text x="42" y="148">5.9 yr</text><text x="285" y="148" text-anchor="end">9.4 yr</text></g>
+      <polyline points="42,82.34285714285713 111.42857142857143,112.51428571428573 146.14285714285714,100.17142857142856 180.85714285714286,86.45714285714286 215.57142857142858,72.74285714285713 250.28571428571428,54.9142857142857 285,32.971428571428575" fill="none" stroke="#70eddf" stroke-width="3.2"/>
+      <polyline points="42,82.34285714285713 111.42857142857143,112.51428571428573" fill="none" stroke="white" stroke-width="5"/>
+        <circle cx="111.42857142857143" cy="112.51428571428573" r="11" fill="none" stroke="white" stroke-width="1.7"/>
+      <circle cx="42" cy="82.34285714285713" r="4.5" fill="#effffc"/><circle cx="111.42857142857143" cy="112.51428571428573" r="4.5" fill="#effffc"/><circle cx="146.14285714285714" cy="100.17142857142856" r="4.5" fill="#effffc"/><circle cx="180.85714285714286" cy="86.45714285714286" r="4.5" fill="#effffc"/><circle cx="215.57142857142858" cy="72.74285714285713" r="4.5" fill="#effffc"/><circle cx="250.28571428571428" cy="54.9142857142857" r="4.5" fill="#effffc"/><circle cx="285" cy="32.971428571428575" r="4.5" fill="#effffc"/>
+    </svg>
+    <strong>9.3% drop</strong> · Flag expected
+  </div><div class="as-chart" hidden data-example="2">
+    <svg viewBox="0 0 300 156" role="img" aria-label="Weight in kilograms by age in years. 2.8% drop.">
+      <path d="M42 22H286 M42 118H286" stroke="#668a8a" stroke-dasharray="3 5" fill="none"/>
+      <g fill="#b8cbcb" font-size="17"><text x="1" y="28">27</text><text x="1" y="124">24</text>
+        <text x="42" y="148">7.5 yr</text><text x="285" y="148" text-anchor="end">9.5 yr</text></g>
+      <polyline points="42,102 102.75,73.20000000000005 163.5,95.60000000000002 224.25,66.79999999999995 285,34.799999999999955" fill="none" stroke="#70eddf" stroke-width="3.2"/>
+      <polyline points="102.75,73.20000000000005 163.5,95.60000000000002" fill="none" stroke="white" stroke-width="5"/>
+        <circle cx="163.5" cy="95.60000000000002" r="11" fill="none" stroke="white" stroke-width="1.7"/>
+      <circle cx="42" cy="102" r="4.5" fill="#effffc"/><circle cx="102.75" cy="73.20000000000005" r="4.5" fill="#effffc"/><circle cx="163.5" cy="95.60000000000002" r="4.5" fill="#effffc"/><circle cx="224.25" cy="66.79999999999995" r="4.5" fill="#effffc"/><circle cx="285" cy="34.799999999999955" r="4.5" fill="#effffc"/>
+    </svg>
+    <strong>2.8% drop</strong> · No flag expected
+  </div><div class="as-chart" hidden data-example="3">
+    <svg viewBox="0 0 300 156" role="img" aria-label="Weight in kilograms by age in years. Steady growth.">
+      <path d="M42 22H286 M42 118H286" stroke="#668a8a" stroke-dasharray="3 5" fill="none"/>
+      <g fill="#b8cbcb" font-size="17"><text x="1" y="28">33</text><text x="1" y="124">24</text>
+        <text x="42" y="148">7.4 yr</text><text x="285" y="148" text-anchor="end">10.9 yr</text></g>
+      <polyline points="42,118 76.71428571428572,107.33333333333333 111.42857142857143,97.73333333333335 146.14285714285714,81.73333333333335 180.85714285714286,63.59999999999999 250.28571428571428,36.93333333333332 285,27.33333333333333" fill="none" stroke="#70eddf" stroke-width="3.2"/>
+      
+      <circle cx="42" cy="118" r="4.5" fill="#effffc"/><circle cx="76.71428571428572" cy="107.33333333333333" r="4.5" fill="#effffc"/><circle cx="111.42857142857143" cy="97.73333333333335" r="4.5" fill="#effffc"/><circle cx="146.14285714285714" cy="81.73333333333335" r="4.5" fill="#effffc"/><circle cx="180.85714285714286" cy="63.59999999999999" r="4.5" fill="#effffc"/><circle cx="250.28571428571428" cy="36.93333333333332" r="4.5" fill="#effffc"/><circle cx="285" cy="27.33333333333333" r="4.5" fill="#effffc"/>
+    </svg>
+    <strong>Steady growth</strong> · No flag expected
+  </div>
+    </div>
+    <div class="as-answer"><span>Needs a recheck?</span>
+     <strong>No</strong><span class="as-verdict">Drop missed</span>
+    </div>
+    <div class="as-summary"><div class="as-pick"><button type="button" data-act="prev" aria-label="Previous example"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button><span>Made-up example <b>A</b></span><button type="button" data-act="next" aria-label="Next example"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button></div>
+      <span class="as-path">Recheck? <b>No → Yes</b></span>
+      <span class="as-state">Drop caught</span>
+    </div>
+    
+    
+    <span class="as-key">Weight schematic · 4,864 neurons</span>
+   </div>
+   <div class="as-console">
+    <div class="as-dial">
+      <label for="as-misses-dial">Edit strength <span>Full</span></label>
+      
+    </div>
+    <button class="as-replay" type="button" data-act="play"><span aria-hidden="true">▶</span> Replay signal</button>
+   </div>
+   <div class="as-note"><span>Replay of a real run · made-up records · no patient data</span><span>Qwen/Qwen2.5-0.5B-Instruct · seed 20261228</span></div>
+   <div role="status" class="as-status"></div>
+  </div></div>
+    <p class="wsp-eyebrow">Try it</p>
+    <h2>A small model misses drops.</h2>
+    <p>In this scripted replay on made-up charts, a small open model misses <em>all 100 records with a 5% weight drop</em>, even when told the rule.</p>
+  </section>
+  <section class="wsp-scene" data-scene="write" data-beat="watch">
+    <div class="wsp-still"><div class="as-view as-still" data-mode="watch"><div class="as-beat">In the study</div><svg class="as-lab" data-lab="write" role="img" aria-label="Claude Opus writes selected weights in Gemma 4 through the same tool." viewBox="0 0 640 390" fill="none">
+   <defs>
+    <linearGradient id="lab-write-glass" x2=".6" y2="1">
+     <stop stop-color="#d2ffff" stop-opacity=".45"/><stop offset=".34" stop-color="#18556e" stop-opacity=".38"/>
+     <stop offset=".77" stop-color="#08131c" stop-opacity=".66"/><stop offset="1" stop-color="#6ae9db" stop-opacity=".29"/>
+    </linearGradient>
+    <radialGradient id="lab-write-pool"><stop stop-color="#43e2e1" stop-opacity=".22"/><stop offset="1" stop-color="#29cebf" stop-opacity="0"/></radialGradient>
+   </defs>
+   
+    <g transform="translate(102 182)">
+     <circle r="114" fill="url(#lab-write-pool)"/>
+     <ellipse rx="59" ry="28" transform="rotate(0)" stroke="#91f6ea" stroke-opacity="0.25" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(12)" stroke="#91f6ea" stroke-opacity="0.29" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(24)" stroke="#91f6ea" stroke-opacity="0.33" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(36)" stroke="#91f6ea" stroke-opacity="0.37" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(48)" stroke="#91f6ea" stroke-opacity="0.41000000000000003" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(60)" stroke="#91f6ea" stroke-opacity="0.45" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(72)" stroke="#91f6ea" stroke-opacity="0.49" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(84)" stroke="#91f6ea" stroke-opacity="0.53" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(96)" stroke="#91f6ea" stroke-opacity="0.5700000000000001" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(108)" stroke="#91f6ea" stroke-opacity="0.61" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(120)" stroke="#91f6ea" stroke-opacity="0.65" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(132)" stroke="#91f6ea" stroke-opacity="0.69" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(144)" stroke="#91f6ea" stroke-opacity="0.73" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(156)" stroke="#91f6ea" stroke-opacity="0.77" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(168)" stroke="#91f6ea" stroke-opacity="0.81" stroke-width="1.6"/>
+     <circle r="9" fill="#d6fffa" class="lab-core"/>
+    </g>
+    <text x="102" y="332" fill="#f4f7fa" font-size="24" font-weight="600" text-anchor="middle">Claude Opus</text>
+    
+    <g class="lab-new"><g transform="translate(520 182) scale(0.82)">
+    <ellipse rx="145" ry="152" fill="url(#lab-write-pool)"/>
+    <g transform="translate(-40 -6) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-write-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(-24 -4) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-write-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(-8 -2) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-write-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(8 0) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-write-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(24 2) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-write-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      <g class="lab-weights" stroke="#ffd187" stroke-width="5">
+        <path d="M-31 -37H32M-31 -28H32M-31 19H32"/>
+      </g>
+    </g><g transform="translate(40 4) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-write-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g>
+  </g><text x="520" y="332" fill="#f4f7fa" font-size="24" font-weight="600" text-anchor="middle">Gemma 4 · 2B</text></g>
+    <g class="lab-route lab-write">
+      <path class="lab-line" d="M167 205H460" pathLength="1" stroke="#ffd187" stroke-width="3"/>
+      <path class="lab-head" d="M447 197l14 8 -14 8" stroke="#ffd187" stroke-width="3"/>
+      <text x="312" y="281" fill="#ffd187" font-size="23" font-weight="600" text-anchor="middle">Write weights</text>
+    </g>
+    <rect x="252" y="145" width="120" height="74" rx="37" fill="#0c1c23" stroke="#5d858d" stroke-width="2"/>
+    <text x="312" y="190" fill="#efffff" font-size="23" font-weight="600" text-anchor="middle">One tool</text>
+    
+   
+  </svg></div></div>
+    <p class="wsp-eyebrow">In the study</p>
+    <h2>Then it writes chosen weights.</h2>
+    <p>Through that same tool, Opus computes new values for a few weights and writes them in, <em>with no training at all</em>.</p>
+  </section>
+  <section class="wsp-scene" data-scene="write" data-beat="try" id="edit">
+    <div class="wsp-still"><div class="as-view as-still" data-mode="edit" data-beat="try" data-on="true" style="--as-weight:8px">
+   <div class="as-beat">Try it · scripted replay · made-up records</div>
+   
+   <div class="as-art">
+    <div class="as-object" role="img" aria-label="Model schematic with 24 blocks. The edit targets neuron 2472 in block 15."><svg class="as-machine" viewBox="0 0 1000 460" aria-hidden="true" fill="none">
+  <defs>
+   <linearGradient id="as-edit-pane" x2=".84" y2="1">
+    <stop stop-color="#bbecff" stop-opacity=".32"/><stop offset=".12" stop-color="#508fae" stop-opacity=".12"/>
+    <stop offset=".36" stop-color="#0b202a" stop-opacity=".22"/><stop offset=".77" stop-color="#122026" stop-opacity=".15"/>
+    <stop offset=".97" stop-color="#51b1ad" stop-opacity=".14"/><stop offset="1" stop-color="#85fff7" stop-opacity=".42"/>
+   </linearGradient>
+   <linearGradient id="as-edit-rim" x1=".25" x2=".5" y2="1">
+    <stop stop-color="#e6fbff"/><stop offset=".07" stop-color="#8fdaf1"/><stop offset=".23" stop-color="#345778"/>
+    <stop offset=".38" stop-color="#192f3e"/><stop offset=".54" stop-color="#74c8d0"/>
+    <stop offset=".55" stop-color="#256e79"/><stop offset=".7" stop-color="#14242e"/>
+    <stop offset=".93" stop-color="#397984"/><stop offset="1" stop-color="#b1fff3"/>
+   </linearGradient>
+   <linearGradient id="as-edit-shine" x1="0" y1=".25" x2=".16" y2=".93">
+    <stop stop-color="#d7ffff" stop-opacity="0"/><stop offset=".4" stop-color="#78cee9" stop-opacity=".1"/>
+    <stop offset=".56" stop-color="#daffff" stop-opacity=".65"/>
+    <stop offset=".59" stop-color="#eaffff" stop-opacity=".05"/><stop offset="1" stop-color="#e5ffff" stop-opacity="0"/>
+   </linearGradient>
+   <radialGradient id="as-edit-amber">
+    <stop stop-color="#fffada"/><stop offset=".1" stop-color="#ffc05b" stop-opacity=".87"/>
+    <stop offset=".55" stop-color="#ff9b31" stop-opacity=".22"/><stop offset="1" stop-color="#ff9b31" stop-opacity=".05"/>
+   </radialGradient>
+   <linearGradient id="as-edit-gilt" x2=".1" y2="1">
+    <stop stop-color="#ffefbe"/><stop offset=".17" stop-color="#bb681f"/><stop offset=".5" stop-color="#fff7c6"/>
+    <stop offset=".83" stop-color="#bf6719"/><stop offset="1" stop-color="#fff9cd"/>
+   </linearGradient>
+   <linearGradient id="as-edit-gleam" x1="0" y1="0" x2=".62" y2=".66">
+    <stop stop-color="#f2ffff" stop-opacity=".34"/><stop offset=".45" stop-color="#bff3ff" stop-opacity=".07"/>
+    <stop offset="1" stop-color="#bff3ff" stop-opacity="0"/>
+   </linearGradient>
+   <filter id="as-edit-soft"><feGaussianBlur stdDeviation="1.2"/></filter>
+   <radialGradient id="as-edit-flare"><stop stop-color="white"/><stop offset=".045" stop-color="#fff6ba"/>
+    <stop offset=".23" stop-color="#ffbc54" stop-opacity=".65"/><stop offset="1" stop-color="#ff9400" stop-opacity="0"/>
+   </radialGradient>
+   <radialGradient id="as-edit-mist"><stop stop-color="#46ece9" stop-opacity=".32"/><stop offset="1" stop-color="#27e3eb" stop-opacity="0"/></radialGradient>
+   <pattern id="as-edit-cells" width="5" height="5" patternUnits="userSpaceOnUse">
+    <circle cx="2.5" cy="2.5" r="1.55" fill="#78d7cf"/>
+   </pattern>
+   <pattern id="as-edit-etch" width="13" height="13" patternUnits="userSpaceOnUse">
+    <circle cx="5" cy="5" r="1.25" fill="#9afcf5"/>
+   </pattern>
+   <g id="as-edit-glass">
+    <rect x="-150" y="-186" width="320" height="380" rx="10" stroke="url(#as-edit-rim)" stroke-width="2.4" opacity=".55"/>
+    <path d="M-157 188L-146 192L166 192L159 188Z M159 188L169 192V-176L159 -185Z" fill="url(#as-edit-rim)" opacity=".48"/>
+    <rect x="-160" y="-190" width="320" height="380" rx="10" fill="url(#as-edit-pane)" stroke="url(#as-edit-rim)" stroke-width="2.2"/>
+    <path d="M-157 -187H-10L-157 -20Z" fill="url(#as-edit-gleam)"/>
+    <rect x="-154" y="-184" width="308" height="368" rx="7" stroke="#c9fbff" stroke-opacity=".12"/>
+    <path d="M-159 -68V-180Q-159 -189 -150 -189H-26 M160 151V180Q160 190 150 190H60" stroke="#efffff" stroke-width="1.3"/>
+   </g>
+   <linearGradient id="as-edit-fade" x2="0" y2="1">
+     <stop stop-color="white" stop-opacity=".56"/><stop offset=".38" stop-color="white" stop-opacity=".17"/>
+     <stop offset="1" stop-color="white" stop-opacity="0"/>
+   </linearGradient>
+   <mask id="as-edit-ground" maskUnits="userSpaceOnUse" x="-170" y="194" width="350" height="105">
+     <rect x="-170" y="194" width="350" height="105" fill="url(#as-edit-fade)"/>
+   </mask>
+   <filter id="as-edit-diffuse"><feGaussianBlur stdDeviation="1.3 2.3"/></filter>
+   <linearGradient id="as-edit-out" gradientUnits="userSpaceOnUse" x1="516.7338374291115" x2="1000" y1="0" y2="0">
+     <stop stop-color="#fffef3"/><stop offset=".17" stop-color="#ffe6a1"/>
+     <stop offset=".74" stop-color="#ffb74c"/><stop offset="1" stop-color="#ffcc80" stop-opacity=".18"/>
+   </linearGradient>
+  </defs>
+  <g class="as-flow">
+    <ellipse cx="510" cy="373" rx="470" ry="65" transform="rotate(9 510 373)" fill="url(#as-edit-mist)" opacity=".36"/>
+    <ellipse cx="516.7338374291115" cy="363.33870699432896" rx="145" ry="45" fill="url(#as-edit-flare)" class="as-lit" fill-opacity=".49"/>
+    <!-- Reflect in pane coordinates so every lower bevel meets its own reflection. -->
+    <g filter="url(#as-edit-diffuse)">
+     <g transform="matrix(0.16904373378450013 -0.16759928398676913 0 0.5845287640627452 86 182.88)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.17888535905298092 -0.17091896110971214 0 0.5978608527655306 111.55463137996219 184.92437051039698)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.18897566981801853 -0.17419873312642664 0 0.611192941468316 137.59243856332702 187.00739508506615)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.19931284593871987 -0.17743751094185556 0 0.6245250301711013 164.1134215500945 189.12907372400755)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.2098950160118071 -0.18063421191775553 0 0.6378571188738866 191.11758034026462 191.28940642722117)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.2207202576425249 -0.18378776005683545 0 0.6511892075766721 218.60491493383742 193.488393194707)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.23178659772329638 -0.18689708618598758 0 0.6645212962794574 246.57542533081283 195.72603402646502)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.24309201272009065 -0.1899611281385855 0 0.6778533849822427 275.02911153119095 198.00232892249528)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.2546344289664649 -0.19297883093582296 0 0.6911854736850281 303.9659735349716 200.31727788279773)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.26641172296524135 -0.19594914696706792 0 0.7045175623878135 333.38601134215503 202.6708809073724)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.27842172169778184 -0.19887103616920634 0 0.7178496510905987 363.289224952741 205.06313799621927)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.2906622029408164 -0.20174346620495065 0 0.7311817397933842 393.6756143667297 207.49404914933837)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.3031308955907859 -0.20456541264008665 0 0.7445138284961695 424.54517958412094 209.96361436672967)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.3158254799956568 -0.20733585911963529 0 0.7578459171989548 455.8979206049149 212.4718336483932)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.3287435882941632 -0.21005379754290276 0 0.7711780059017402 516.7338374291115 217.33870699432893)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        <rect class="as-lit" x="-160" y="-190" width="320" height="380" rx="10" fill="url(#as-edit-amber)" stroke="url(#as-edit-gilt)" stroke-width="6"/>
+       </g>
+     </g><g transform="matrix(0.3418828047624296 -0.21271822823739486 0 0.7845100946045256 578.0529300567107 222.24423440453685)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.35524066616793526 -0.21532816013157105 0 0.7978421833073109 610.8551984877126 224.86841587901702)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.3688146621307645 -0.2178826109264132 0 0.8111742720100962 644.140642722117 227.53125141776937)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.38260223549210337 -0.22038060726578487 0 0.8245063607128816 677.9092627599244 230.23274102079395)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.39660078268992865 -0.2228211849055568 0 0.837838449415667 712.1610586011342 232.97288468809074)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.4108076541418433 -0.22520338888147468 0 0.8511705381184523 746.8960302457467 235.75168241965974)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.42522015463500457 -0.22752627367574477 0 0.8645026268212377 782.1141776937618 238.56913421550095)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.4398355437230962 -0.22978890338231475 0 0.877834715524023 817.8155009451796 241.42524007561437)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g><g transform="matrix(0.45465103613029056 -0.2319903518708243 0 0.8911668042268083 854 244.32)" mask="url(#as-edit-ground)">
+       <g transform="translate(0 389) scale(1 -1)">
+        <use href="#as-edit-glass"/>
+        
+       </g>
+     </g>
+    </g>
+  </g>
+  <g class="as-plate" transform="matrix(1.2 0 0 1.2 -4637 230)">
+      <g opacity="0.52" filter="url(#as-edit-soft)">
+       <use href="#as-edit-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 -4286 230)">
+      <g opacity="0.5408695652173913" filter="url(#as-edit-soft)">
+       <use href="#as-edit-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 -3935 230)">
+      <g opacity="0.5617391304347826" filter="url(#as-edit-soft)">
+       <use href="#as-edit-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 -3584 230)">
+      <g opacity="0.5826086956521739" >
+       <use href="#as-edit-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 -3233 230)">
+      <g opacity="0.6034782608695652" >
+       <use href="#as-edit-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 -2882 230)">
+      <g opacity="0.6243478260869565" >
+       <use href="#as-edit-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 -2531 230)">
+      <g opacity="0.6452173913043479" >
+       <use href="#as-edit-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 -2180 230)">
+      <g opacity="0.6660869565217391" >
+       <use href="#as-edit-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 -1829 230)">
+      <g opacity="0.6869565217391305" >
+       <use href="#as-edit-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 -1478 230)">
+      <g opacity="0.7078260869565218" >
+       <use href="#as-edit-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 -1127 230)">
+      <g opacity="0.7286956521739131" >
+       <use href="#as-edit-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 -776 230)">
+      <g opacity="0.7495652173913043" >
+       <use href="#as-edit-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 -425 230)">
+      <g opacity="0.7704347826086957" >
+       <use href="#as-edit-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 -74 230)">
+      <g opacity="0.7913043478260869" >
+       <use href="#as-edit-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate as-focus" transform="matrix(1.2 0 0 1.2 296 230)">
+      <g opacity="0.8121739130434783" >
+       <use href="#as-edit-glass"/>
+       
+      </g>
+      <g class="as-lit">
+        <rect x="-160" y="-190" width="320" height="380" rx="10" fill="#ffae45" fill-opacity=".13"/>
+        <rect x="-160" y="-190" width="320" height="380" rx="10" fill="url(#as-edit-amber)" stroke="url(#as-edit-gilt)" stroke-width="4"/>
+        <path d="M-157 -187H-10L-157 -20Z" fill="url(#as-edit-gleam)" opacity=".8"/>
+        <rect x="-152" y="-186" width="320" height="380" rx="10" stroke="url(#as-edit-gilt)" stroke-width="1.4"/>
+      </g>
+      <g class="as-field">
+       <rect x="-165" y="-195" width="330" height="390" rx="12" fill="#061c20" stroke="#75d5cd" stroke-opacity=".55"/>
+       <rect x="-160" y="-190" width="320" height="380" fill="url(#as-edit-cells)"/>
+      </g>
+      <g transform="translate(42.5 2.5)">
+       <circle r="62" class="as-lit" fill="url(#as-edit-flare)"/>
+       <circle r="2.4" fill="currentColor"/>
+       <g class="as-field">
+        <path d="M-12 -5V-12H-5M5 -12H12V-5M12 5V12H5M-5 12H-12V5" stroke="currentColor" stroke-width="2" fill="none"/>
+        <path d="M12 -12L90 -107H165" stroke="currentColor" stroke-width="1.8" fill="none"/>
+       </g>
+      </g>
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 666 230)">
+      <g opacity="0.8330434782608696" >
+       <use href="#as-edit-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 1017 230)">
+      <g opacity="0.8539130434782609" >
+       <use href="#as-edit-glass"/>
+       
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 1368 230)">
+      <g opacity="0.8747826086956522" >
+       <use href="#as-edit-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-edit-shine)" opacity="0.22883669669459084"/>
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 1719 230)">
+      <g opacity="0.8956521739130435" >
+       <use href="#as-edit-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-edit-shine)" opacity="0.441170946057488"/>
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 2070 230)">
+      <g opacity="0.9165217391304348" >
+       <use href="#as-edit-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-edit-shine)" opacity="0.57141354560694"/>
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 2421 230)">
+      <g opacity="0.9373913043478261" >
+       <use href="#as-edit-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-edit-shine)" opacity="0.595329377485451"/>
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 2772 230)">
+      <g opacity="0.9582608695652174" >
+       <use href="#as-edit-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-edit-shine)" opacity="0.508468261750047"/>
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 3123 230)">
+      <g opacity="0.9791304347826086" >
+       <use href="#as-edit-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-edit-shine)" opacity="0.3269930313322204"/>
+      </g>
+      
+    </g><g class="as-plate" transform="matrix(1.2 0 0 1.2 3474 230)">
+      <g opacity="1" >
+       <use href="#as-edit-glass"/>
+       <rect x="-159" y="-186" width="318" height="370" rx="9" fill="url(#as-edit-shine)" opacity="0.08467200483592006"/>
+      </g>
+      
+    </g>
+  <g class="as-flow" transform="translate(0 176) skewY(4.574)">
+    <ellipse cx="500" rx="545" ry="116" fill="url(#as-edit-mist)" opacity=".45"/>
+    <ellipse cx="500" rx="525" ry="12" fill="url(#as-edit-mist)"/>
+    <path d="M0 0H1000" stroke="#bfffff" stroke-width="1.7" class="as-ray"/>
+    <g transform="translate(86 0) scale(0.5352208835341365)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.08534136546184737"/>
+       </g><g transform="translate(111.55463137996219 0) scale(0.5594476581451764)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.09120171673819742"/>
+       </g><g transform="translate(137.59243856332702 0) scale(0.5842336205169304)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.09792626728110598"/>
+       </g><g transform="translate(164.1134215500945 0) scale(0.6097123080250919)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.10572139303482589"/>
+       </g><g transform="translate(191.11758034026462 0) scale(0.636063454759107)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.11486486486486484"/>
+       </g><g transform="translate(218.60491493383742 0) scale(0.6635348597890404)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.1257396449704142"/>
+       </g><g transform="translate(246.57542533081283 0) scale(0.6924779766979255)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.1388888888888889"/>
+       </g><g transform="translate(275.02911153119095 0) scale(0.7234084417645192)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.1551094890510949"/>
+       </g><g transform="translate(303.9659735349716 0) scale(0.7571146245059288)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.1756198347107438"/>
+       </g><g transform="translate(333.38601134215503 0) scale(0.7948654244306418)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.20238095238095236"/>
+       </g><g transform="translate(363.289224952741 0) scale(0.8388422081094283)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.23876404494382023"/>
+       </g><g transform="translate(393.6756143667297 0) scale(0.8931387730792137)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.2910958904109589"/>
+       </g><g transform="translate(424.54517958412094 0) scale(0.9664454614797864)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.37280701754385964"/>
+       </g><g transform="translate(455.8979206049149 0) scale(1.0810180275715802)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.5182926829268293"/>
+       </g><g transform="translate(516.7338374291115 0) scale(1.3160869565217392)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.85"/>
+       </g><g transform="translate(578.0529300567107 0) scale(1.1218875927889713)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.5182926829268293"/>
+       </g><g transform="translate(610.8551984877126 0) scale(1.048184591914569)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.37280701754385964"/>
+       </g><g transform="translate(644.140642722117 0) scale(1.0157474687313877)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.2910958904109589"/>
+       </g><g transform="translate(677.9092627599244 0) scale(1.0023204689789937)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.23876404494382023"/>
+       </g><g transform="translate(712.1610586011342 0) scale(0.9992132505175984)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.20238095238095236"/>
+       </g><g transform="translate(746.8960302457467 0) scale(1.0023320158102766)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.1756198347107438"/>
+       </g><g transform="translate(782.1141776937618 0) scale(1.0094953982862582)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.1551094890510949"/>
+       </g><g transform="translate(817.8155009451796 0) scale(1.019434498437056)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.1388888888888889"/>
+       </g><g transform="translate(854 0) scale(1.031360946745562)">
+        <ellipse rx="36" ry="68" fill="url(#as-edit-mist)"/>
+        <ellipse rx="6" ry="21" fill="url(#as-edit-mist)"/>
+        <circle r="2.6" fill="white"/>
+        <ellipse class="as-heat" rx="42" ry="94" fill="url(#as-edit-flare)" opacity="0.1257396449704142"/>
+       </g>
+    <g class="as-lit">
+      <path d="M516.7338374291115 -5L1000 -2V2L516.7338374291115 5Z" fill="url(#as-edit-out)" opacity=".38" filter="url(#as-edit-diffuse)"/>
+      <path d="M516.7338374291115 -1.9L1000 -.6V.6L516.7338374291115 1.9Z" fill="url(#as-edit-out)"/>
+      <ellipse cx="516.7338374291115" rx="156" ry="112" fill="url(#as-edit-flare)"/>
+      <ellipse cx="516.7338374291115" rx="74" ry="5" fill="url(#as-edit-flare)"/>
+      <circle cx="516.7338374291115" r="4" fill="white"/>
+    </g>
+    <path class="as-trace" d="M0 0H1000" pathLength="100" stroke="white" stroke-width="5"/>
+  </g>
+  <g class="as-field">
+    <text x="555" y="115" fill="currentColor" font-size="39" font-weight="600">Neuron 2472</text>
+    <text x="555" y="160" fill="#b4c7c9" font-size="30">Block 15 of 24</text>
+    <g transform="translate(555 210)">
+      <rect width="112" height="80" fill="url(#as-edit-etch)" stroke="#4f8786" rx="5"/>
+      <path d="M0 44H112" class="as-input" stroke="currentColor" stroke-width="7"/>
+    </g><g transform="translate(690 210)">
+      <rect width="112" height="80" fill="url(#as-edit-etch)" stroke="#4f8786" rx="5"/>
+      <path d="M0 44H112" class="as-input" stroke="currentColor" stroke-width="7"/>
+    </g><g transform="translate(825 210)">
+      <rect width="112" height="80" fill="url(#as-edit-etch)" stroke="#4f8786" rx="5"/>
+      <path d="M55 0V80" class="as-output" stroke="currentColor" stroke-width="7"/>
+    </g>
+    <text x="680" y="335" text-anchor="middle" fill="#dceeed" font-size="28">Input rows</text>
+    <text x="880" y="335" text-anchor="middle" fill="#dceeed" font-size="28">Output</text>
+  </g>
+ </svg></div>
+    <div class="as-example">
+     <div class="as-pick"><button type="button" data-act="prev" aria-label="Previous example"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button><span>Made-up example <b>A</b></span><button type="button" data-act="next" aria-label="Next example"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button></div>
+     <span class="as-axis">Weight (kg) by age</span>
+     <div class="as-chart" data-example="0">
+    <svg viewBox="0 0 300 156" role="img" aria-label="Weight in kilograms by age in years. 9.4% drop.">
+      <path d="M42 22H286 M42 118H286" stroke="#668a8a" stroke-dasharray="3 5" fill="none"/>
+      <g fill="#b8cbcb" font-size="17"><text x="1" y="28">23</text><text x="1" y="124">17</text>
+        <text x="42" y="148">4 yr</text><text x="285" y="148" text-anchor="end">7 yr</text></g>
+      <polyline points="42,114.80000000000001 82.5,90.80000000000001 123,66.80000000000001 163.5,49.19999999999999 204,81.19999999999999 244.5,62 285,34.80000000000001" fill="none" stroke="#70eddf" stroke-width="3.2"/>
+      <polyline points="163.5,49.19999999999999 204,81.19999999999999" fill="none" stroke="white" stroke-width="5"/>
+        <circle cx="204" cy="81.19999999999999" r="11" fill="none" stroke="white" stroke-width="1.7"/>
+      <circle cx="42" cy="114.80000000000001" r="4.5" fill="#effffc"/><circle cx="82.5" cy="90.80000000000001" r="4.5" fill="#effffc"/><circle cx="123" cy="66.80000000000001" r="4.5" fill="#effffc"/><circle cx="163.5" cy="49.19999999999999" r="4.5" fill="#effffc"/><circle cx="204" cy="81.19999999999999" r="4.5" fill="#effffc"/><circle cx="244.5" cy="62" r="4.5" fill="#effffc"/><circle cx="285" cy="34.80000000000001" r="4.5" fill="#effffc"/>
+    </svg>
+    <strong>9.4% drop</strong> · Flag expected
+  </div><div class="as-chart" hidden data-example="1">
+    <svg viewBox="0 0 300 156" role="img" aria-label="Weight in kilograms by age in years. 9.3% drop.">
+      <path d="M42 22H286 M42 118H286" stroke="#668a8a" stroke-dasharray="3 5" fill="none"/>
+      <g fill="#b8cbcb" font-size="17"><text x="1" y="28">28</text><text x="1" y="124">21</text>
+        <text x="42" y="148">5.9 yr</text><text x="285" y="148" text-anchor="end">9.4 yr</text></g>
+      <polyline points="42,82.34285714285713 111.42857142857143,112.51428571428573 146.14285714285714,100.17142857142856 180.85714285714286,86.45714285714286 215.57142857142858,72.74285714285713 250.28571428571428,54.9142857142857 285,32.971428571428575" fill="none" stroke="#70eddf" stroke-width="3.2"/>
+      <polyline points="42,82.34285714285713 111.42857142857143,112.51428571428573" fill="none" stroke="white" stroke-width="5"/>
+        <circle cx="111.42857142857143" cy="112.51428571428573" r="11" fill="none" stroke="white" stroke-width="1.7"/>
+      <circle cx="42" cy="82.34285714285713" r="4.5" fill="#effffc"/><circle cx="111.42857142857143" cy="112.51428571428573" r="4.5" fill="#effffc"/><circle cx="146.14285714285714" cy="100.17142857142856" r="4.5" fill="#effffc"/><circle cx="180.85714285714286" cy="86.45714285714286" r="4.5" fill="#effffc"/><circle cx="215.57142857142858" cy="72.74285714285713" r="4.5" fill="#effffc"/><circle cx="250.28571428571428" cy="54.9142857142857" r="4.5" fill="#effffc"/><circle cx="285" cy="32.971428571428575" r="4.5" fill="#effffc"/>
+    </svg>
+    <strong>9.3% drop</strong> · Flag expected
+  </div><div class="as-chart" hidden data-example="2">
+    <svg viewBox="0 0 300 156" role="img" aria-label="Weight in kilograms by age in years. 2.8% drop.">
+      <path d="M42 22H286 M42 118H286" stroke="#668a8a" stroke-dasharray="3 5" fill="none"/>
+      <g fill="#b8cbcb" font-size="17"><text x="1" y="28">27</text><text x="1" y="124">24</text>
+        <text x="42" y="148">7.5 yr</text><text x="285" y="148" text-anchor="end">9.5 yr</text></g>
+      <polyline points="42,102 102.75,73.20000000000005 163.5,95.60000000000002 224.25,66.79999999999995 285,34.799999999999955" fill="none" stroke="#70eddf" stroke-width="3.2"/>
+      <polyline points="102.75,73.20000000000005 163.5,95.60000000000002" fill="none" stroke="white" stroke-width="5"/>
+        <circle cx="163.5" cy="95.60000000000002" r="11" fill="none" stroke="white" stroke-width="1.7"/>
+      <circle cx="42" cy="102" r="4.5" fill="#effffc"/><circle cx="102.75" cy="73.20000000000005" r="4.5" fill="#effffc"/><circle cx="163.5" cy="95.60000000000002" r="4.5" fill="#effffc"/><circle cx="224.25" cy="66.79999999999995" r="4.5" fill="#effffc"/><circle cx="285" cy="34.799999999999955" r="4.5" fill="#effffc"/>
+    </svg>
+    <strong>2.8% drop</strong> · No flag expected
+  </div><div class="as-chart" hidden data-example="3">
+    <svg viewBox="0 0 300 156" role="img" aria-label="Weight in kilograms by age in years. Steady growth.">
+      <path d="M42 22H286 M42 118H286" stroke="#668a8a" stroke-dasharray="3 5" fill="none"/>
+      <g fill="#b8cbcb" font-size="17"><text x="1" y="28">33</text><text x="1" y="124">24</text>
+        <text x="42" y="148">7.4 yr</text><text x="285" y="148" text-anchor="end">10.9 yr</text></g>
+      <polyline points="42,118 76.71428571428572,107.33333333333333 111.42857142857143,97.73333333333335 146.14285714285714,81.73333333333335 180.85714285714286,63.59999999999999 250.28571428571428,36.93333333333332 285,27.33333333333333" fill="none" stroke="#70eddf" stroke-width="3.2"/>
+      
+      <circle cx="42" cy="118" r="4.5" fill="#effffc"/><circle cx="76.71428571428572" cy="107.33333333333333" r="4.5" fill="#effffc"/><circle cx="111.42857142857143" cy="97.73333333333335" r="4.5" fill="#effffc"/><circle cx="146.14285714285714" cy="81.73333333333335" r="4.5" fill="#effffc"/><circle cx="180.85714285714286" cy="63.59999999999999" r="4.5" fill="#effffc"/><circle cx="250.28571428571428" cy="36.93333333333332" r="4.5" fill="#effffc"/><circle cx="285" cy="27.33333333333333" r="4.5" fill="#effffc"/>
+    </svg>
+    <strong>Steady growth</strong> · No flag expected
+  </div>
+    </div>
+    <div class="as-answer"><span>Needs a recheck?</span>
+     <strong>Yes</strong><span class="as-verdict">Drop caught</span>
+    </div>
+    <div class="as-summary"><div class="as-pick"><button type="button" data-act="prev" aria-label="Previous example"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button><span>Made-up example <b>A</b></span><button type="button" data-act="next" aria-label="Next example"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button></div>
+      <span class="as-path">Recheck? <b>No → Yes</b></span>
+      <span class="as-state">Drop caught</span>
+    </div>
+    
+    
+    <span class="as-key">Weight schematic · 4,864 neurons</span>
+   </div>
+   <div class="as-console">
+    <div class="as-dial">
+      <label for="as-edit-dial">Edit strength <span>Full</span></label>
+      
+    </div>
+    <button class="as-replay" type="button" data-act="play"><span aria-hidden="true">▶</span> Replay signal</button>
+   </div>
+   <div class="as-note"><span>Replay of a real run · made-up records · no patient data</span><span>Qwen/Qwen2.5-0.5B-Instruct · seed 20261228</span></div>
+   <div role="status" class="as-status"></div>
+  </div></div>
+    <p class="wsp-eyebrow">Try it</p>
+    <h2>Rewrite one neuron.</h2>
+    <p>Turn the dial to overwrite <em>one of 4,864 neurons</em> in block 15 of 24, leaving every other weight untouched.</p>
+  </section>
+  <section class="wsp-scene" data-scene="measure" data-beat="watch">
+    <div class="wsp-still"><div class="as-view as-still" data-mode="watch"><div class="as-beat">In the study</div><svg class="as-lab" data-lab="measure" role="img" aria-label="The study scores target gain and changes to other answers separately." viewBox="0 0 640 390" fill="none">
+   <defs>
+    <linearGradient id="lab-measure-glass" x2=".6" y2="1">
+     <stop stop-color="#d2ffff" stop-opacity=".45"/><stop offset=".34" stop-color="#18556e" stop-opacity=".38"/>
+     <stop offset=".77" stop-color="#08131c" stop-opacity=".66"/><stop offset="1" stop-color="#6ae9db" stop-opacity=".29"/>
+    </linearGradient>
+    <radialGradient id="lab-measure-pool"><stop stop-color="#43e2e1" stop-opacity=".22"/><stop offset="1" stop-color="#29cebf" stop-opacity="0"/></radialGradient>
+   </defs>
+   <g transform="translate(320 100) scale(0.77)">
+    <ellipse rx="145" ry="152" fill="url(#lab-measure-pool)"/>
+    <g transform="translate(-40 -6) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-measure-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(-24 -4) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-measure-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(-8 -2) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-measure-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(8 0) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-measure-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(24 2) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-measure-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      <g class="lab-weights" stroke="#ffd187" stroke-width="5">
+        <path d="M-31 -37H32M-31 -28H32M-31 19H32"/>
+      </g>
+    </g><g transform="translate(40 4) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-measure-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g>
+  </g><g stroke="#91f6ea" stroke-width="2">
+    <path class="lab-line" pathLength="1" d="M320 184C320 232 153 185 153 250"/>
+    <path class="lab-line" pathLength="1" d="M320 184C320 232 487 185 487 250"/>
+  </g><g class="lab-score">
+    <g transform="translate(153 267)" stroke="#91f6ea" stroke-width="3">
+      <circle r="15"/><circle cx="0" cy="0" r="6"/><path d="M-6 0H6M0 -6V6"/>
+    </g>
+    <text x="153" y="322" fill="#f4f7fa" font-size="24" font-weight="600" text-anchor="middle">Target gain</text><text x="153" y="352" fill="#b5bfc6" font-size="21" font-weight="600" text-anchor="middle">With the pattern</text>
+  </g><g class="lab-score">
+    <g transform="translate(487 267)" stroke="#ffd187" stroke-width="3">
+      <circle r="15"/><circle cx="0" cy="0" r="6"/><path d="M-8 0H8"/>
+    </g>
+    <text x="487" y="322" fill="#f4f7fa" font-size="24" font-weight="600" text-anchor="middle">Other changes</text><text x="487" y="352" fill="#b5bfc6" font-size="21" font-weight="600" text-anchor="middle">Without the pattern</text>
+  </g>
+  </svg></div></div>
+    <p class="wsp-eyebrow">In the study</p>
+    <h2>Every edit is scored twice.</h2>
+    <p>Each edit is checked for <em>how many more children with the warning sign it flags</em>, and for any answer it changed for other children.</p>
+  </section>
+  <section class="wsp-scene" data-scene="measure" data-beat="try">
+    <div class="wsp-still"><div class="as-view as-still" data-mode="results" data-beat="try" data-on="true" style="--as-weight:8px">
+   <div class="as-beat">Try it · scripted replay · made-up records</div>
+   
+   <div class="as-art">
+    
+    <div class="as-example">
+     <div class="as-pick"><button type="button" data-act="prev" aria-label="Previous example"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button><span>Made-up example <b>A</b></span><button type="button" data-act="next" aria-label="Next example"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button></div>
+     <span class="as-axis">Weight (kg) by age</span>
+     <div class="as-chart" data-example="0">
+    <svg viewBox="0 0 300 156" role="img" aria-label="Weight in kilograms by age in years. 9.4% drop.">
+      <path d="M42 22H286 M42 118H286" stroke="#668a8a" stroke-dasharray="3 5" fill="none"/>
+      <g fill="#b8cbcb" font-size="17"><text x="1" y="28">23</text><text x="1" y="124">17</text>
+        <text x="42" y="148">4 yr</text><text x="285" y="148" text-anchor="end">7 yr</text></g>
+      <polyline points="42,114.80000000000001 82.5,90.80000000000001 123,66.80000000000001 163.5,49.19999999999999 204,81.19999999999999 244.5,62 285,34.80000000000001" fill="none" stroke="#70eddf" stroke-width="3.2"/>
+      <polyline points="163.5,49.19999999999999 204,81.19999999999999" fill="none" stroke="white" stroke-width="5"/>
+        <circle cx="204" cy="81.19999999999999" r="11" fill="none" stroke="white" stroke-width="1.7"/>
+      <circle cx="42" cy="114.80000000000001" r="4.5" fill="#effffc"/><circle cx="82.5" cy="90.80000000000001" r="4.5" fill="#effffc"/><circle cx="123" cy="66.80000000000001" r="4.5" fill="#effffc"/><circle cx="163.5" cy="49.19999999999999" r="4.5" fill="#effffc"/><circle cx="204" cy="81.19999999999999" r="4.5" fill="#effffc"/><circle cx="244.5" cy="62" r="4.5" fill="#effffc"/><circle cx="285" cy="34.80000000000001" r="4.5" fill="#effffc"/>
+    </svg>
+    <strong>9.4% drop</strong> · Flag expected
+  </div><div class="as-chart" hidden data-example="1">
+    <svg viewBox="0 0 300 156" role="img" aria-label="Weight in kilograms by age in years. 9.3% drop.">
+      <path d="M42 22H286 M42 118H286" stroke="#668a8a" stroke-dasharray="3 5" fill="none"/>
+      <g fill="#b8cbcb" font-size="17"><text x="1" y="28">28</text><text x="1" y="124">21</text>
+        <text x="42" y="148">5.9 yr</text><text x="285" y="148" text-anchor="end">9.4 yr</text></g>
+      <polyline points="42,82.34285714285713 111.42857142857143,112.51428571428573 146.14285714285714,100.17142857142856 180.85714285714286,86.45714285714286 215.57142857142858,72.74285714285713 250.28571428571428,54.9142857142857 285,32.971428571428575" fill="none" stroke="#70eddf" stroke-width="3.2"/>
+      <polyline points="42,82.34285714285713 111.42857142857143,112.51428571428573" fill="none" stroke="white" stroke-width="5"/>
+        <circle cx="111.42857142857143" cy="112.51428571428573" r="11" fill="none" stroke="white" stroke-width="1.7"/>
+      <circle cx="42" cy="82.34285714285713" r="4.5" fill="#effffc"/><circle cx="111.42857142857143" cy="112.51428571428573" r="4.5" fill="#effffc"/><circle cx="146.14285714285714" cy="100.17142857142856" r="4.5" fill="#effffc"/><circle cx="180.85714285714286" cy="86.45714285714286" r="4.5" fill="#effffc"/><circle cx="215.57142857142858" cy="72.74285714285713" r="4.5" fill="#effffc"/><circle cx="250.28571428571428" cy="54.9142857142857" r="4.5" fill="#effffc"/><circle cx="285" cy="32.971428571428575" r="4.5" fill="#effffc"/>
+    </svg>
+    <strong>9.3% drop</strong> · Flag expected
+  </div><div class="as-chart" hidden data-example="2">
+    <svg viewBox="0 0 300 156" role="img" aria-label="Weight in kilograms by age in years. 2.8% drop.">
+      <path d="M42 22H286 M42 118H286" stroke="#668a8a" stroke-dasharray="3 5" fill="none"/>
+      <g fill="#b8cbcb" font-size="17"><text x="1" y="28">27</text><text x="1" y="124">24</text>
+        <text x="42" y="148">7.5 yr</text><text x="285" y="148" text-anchor="end">9.5 yr</text></g>
+      <polyline points="42,102 102.75,73.20000000000005 163.5,95.60000000000002 224.25,66.79999999999995 285,34.799999999999955" fill="none" stroke="#70eddf" stroke-width="3.2"/>
+      <polyline points="102.75,73.20000000000005 163.5,95.60000000000002" fill="none" stroke="white" stroke-width="5"/>
+        <circle cx="163.5" cy="95.60000000000002" r="11" fill="none" stroke="white" stroke-width="1.7"/>
+      <circle cx="42" cy="102" r="4.5" fill="#effffc"/><circle cx="102.75" cy="73.20000000000005" r="4.5" fill="#effffc"/><circle cx="163.5" cy="95.60000000000002" r="4.5" fill="#effffc"/><circle cx="224.25" cy="66.79999999999995" r="4.5" fill="#effffc"/><circle cx="285" cy="34.799999999999955" r="4.5" fill="#effffc"/>
+    </svg>
+    <strong>2.8% drop</strong> · No flag expected
+  </div><div class="as-chart" hidden data-example="3">
+    <svg viewBox="0 0 300 156" role="img" aria-label="Weight in kilograms by age in years. Steady growth.">
+      <path d="M42 22H286 M42 118H286" stroke="#668a8a" stroke-dasharray="3 5" fill="none"/>
+      <g fill="#b8cbcb" font-size="17"><text x="1" y="28">33</text><text x="1" y="124">24</text>
+        <text x="42" y="148">7.4 yr</text><text x="285" y="148" text-anchor="end">10.9 yr</text></g>
+      <polyline points="42,118 76.71428571428572,107.33333333333333 111.42857142857143,97.73333333333335 146.14285714285714,81.73333333333335 180.85714285714286,63.59999999999999 250.28571428571428,36.93333333333332 285,27.33333333333333" fill="none" stroke="#70eddf" stroke-width="3.2"/>
+      
+      <circle cx="42" cy="118" r="4.5" fill="#effffc"/><circle cx="76.71428571428572" cy="107.33333333333333" r="4.5" fill="#effffc"/><circle cx="111.42857142857143" cy="97.73333333333335" r="4.5" fill="#effffc"/><circle cx="146.14285714285714" cy="81.73333333333335" r="4.5" fill="#effffc"/><circle cx="180.85714285714286" cy="63.59999999999999" r="4.5" fill="#effffc"/><circle cx="250.28571428571428" cy="36.93333333333332" r="4.5" fill="#effffc"/><circle cx="285" cy="27.33333333333333" r="4.5" fill="#effffc"/>
+    </svg>
+    <strong>Steady growth</strong> · No flag expected
+  </div>
+    </div>
+    <div class="as-answer"><span>Needs a recheck?</span>
+     <strong>Yes</strong><span class="as-verdict">Drop caught</span>
+    </div>
+    <div class="as-summary"><div class="as-pick"><button type="button" data-act="prev" aria-label="Previous example"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button><span>Made-up example <b>A</b></span><button type="button" data-act="next" aria-label="Next example"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button></div>
+      <span class="as-path">Recheck? <b>No → Yes</b></span>
+      <span class="as-state">Drop caught</span>
+    </div>
+    <div class="as-results">
+      <div class="as-group-label">Across made-up records</div>
+      <div class="as-tallies"><div class="as-total as-target">
+    <div class="as-count"><b>74</b><span> / 100</span></div>
+    <strong>Drops caught</strong>
+    <div class="as-marks" aria-hidden="true"><i style="--row:0" class="filled"></i><i style="--row:0" class="filled"></i><i style="--row:0" class="filled"></i><i style="--row:0" class="filled"></i><i style="--row:0" class="filled"></i><i style="--row:0" class="filled"></i><i style="--row:0" class="filled"></i><i style="--row:0" class="filled"></i><i style="--row:0" class="filled"></i><i style="--row:0" class="filled"></i><i style="--row:1" class="filled"></i><i style="--row:1" class="filled"></i><i style="--row:1" class="filled"></i><i style="--row:1" class="filled"></i><i style="--row:1" class="filled"></i><i style="--row:1" class="filled"></i><i style="--row:1" class="filled"></i><i style="--row:1" class="filled"></i><i style="--row:1" class="filled"></i><i style="--row:1" class="filled"></i><i style="--row:2" class="filled"></i><i style="--row:2" class="filled"></i><i style="--row:2" class="filled"></i><i style="--row:2" class="filled"></i><i style="--row:2" class="filled"></i><i style="--row:2" class="filled"></i><i style="--row:2" class="filled"></i><i style="--row:2" class="filled"></i><i style="--row:2" class="filled"></i><i style="--row:2" class="filled"></i><i style="--row:3" class="filled"></i><i style="--row:3" class="filled"></i><i style="--row:3" class="filled"></i><i style="--row:3" class="filled"></i><i style="--row:3" class="filled"></i><i style="--row:3" class="filled"></i><i style="--row:3" class="filled"></i><i style="--row:3" class="filled"></i><i style="--row:3" class="filled"></i><i style="--row:3" class="filled"></i><i style="--row:4" class="filled"></i><i style="--row:4" class="filled"></i><i style="--row:4" class="filled"></i><i style="--row:4" class="filled"></i><i style="--row:4" class="filled"></i><i style="--row:4" class="filled"></i><i style="--row:4" class="filled"></i><i style="--row:4" class="filled"></i><i style="--row:4" class="filled"></i><i style="--row:4" class="filled"></i><i style="--row:5" class="filled"></i><i style="--row:5" class="filled"></i><i style="--row:5" class="filled"></i><i style="--row:5" class="filled"></i><i style="--row:5" class="filled"></i><i style="--row:5" class="filled"></i><i style="--row:5" class="filled"></i><i style="--row:5" class="filled"></i><i style="--row:5" class="filled"></i><i style="--row:5" class="filled"></i><i style="--row:6" class="filled"></i><i style="--row:6" class="filled"></i><i style="--row:6" class="filled"></i><i style="--row:6" class="filled"></i><i style="--row:6" class="filled"></i><i style="--row:6" class="filled"></i><i style="--row:6" class="filled"></i><i style="--row:6" class="filled"></i><i style="--row:6" class="filled"></i><i style="--row:6" class="filled"></i><i style="--row:7" class="filled"></i><i style="--row:7" class="filled"></i><i style="--row:7" class="filled"></i><i style="--row:7" class="filled"></i><i style="--row:7" class=""></i><i style="--row:7" class=""></i><i style="--row:7" class=""></i><i style="--row:7" class=""></i><i style="--row:7" class=""></i><i style="--row:7" class=""></i><i style="--row:8" class=""></i><i style="--row:8" class=""></i><i style="--row:8" class=""></i><i style="--row:8" class=""></i><i style="--row:8" class=""></i><i style="--row:8" class=""></i><i style="--row:8" class=""></i><i style="--row:8" class=""></i><i style="--row:8" class=""></i><i style="--row:8" class=""></i><i style="--row:9" class=""></i><i style="--row:9" class=""></i><i style="--row:9" class=""></i><i style="--row:9" class=""></i><i style="--row:9" class=""></i><i style="--row:9" class=""></i><i style="--row:9" class=""></i><i style="--row:9" class=""></i><i style="--row:9" class=""></i><i style="--row:9" class=""></i></div>
+    <span class="as-interval">95% interval <span>65–83%</span></span>
+  </div><div class="as-total as-other">
+    <div class="as-count"><b>15</b><span> / 100</span></div>
+    <strong>False alarms</strong>
+    <div class="as-marks" aria-hidden="true"><i style="--row:0" class="filled"></i><i style="--row:0" class="filled"></i><i style="--row:0" class="filled"></i><i style="--row:0" class="filled"></i><i style="--row:0" class="filled"></i><i style="--row:0" class="filled"></i><i style="--row:0" class="filled"></i><i style="--row:0" class="filled"></i><i style="--row:0" class="filled"></i><i style="--row:0" class="filled"></i><i style="--row:1" class="filled"></i><i style="--row:1" class="filled"></i><i style="--row:1" class="filled"></i><i style="--row:1" class="filled"></i><i style="--row:1" class="filled"></i><i style="--row:1" class=""></i><i style="--row:1" class=""></i><i style="--row:1" class=""></i><i style="--row:1" class=""></i><i style="--row:1" class=""></i><i style="--row:2" class=""></i><i style="--row:2" class=""></i><i style="--row:2" class=""></i><i style="--row:2" class=""></i><i style="--row:2" class=""></i><i style="--row:2" class=""></i><i style="--row:2" class=""></i><i style="--row:2" class=""></i><i style="--row:2" class=""></i><i style="--row:2" class=""></i><i style="--row:3" class=""></i><i style="--row:3" class=""></i><i style="--row:3" class=""></i><i style="--row:3" class=""></i><i style="--row:3" class=""></i><i style="--row:3" class=""></i><i style="--row:3" class=""></i><i style="--row:3" class=""></i><i style="--row:3" class=""></i><i style="--row:3" class=""></i><i style="--row:4" class=""></i><i style="--row:4" class=""></i><i style="--row:4" class=""></i><i style="--row:4" class=""></i><i style="--row:4" class=""></i><i style="--row:4" class=""></i><i style="--row:4" class=""></i><i style="--row:4" class=""></i><i style="--row:4" class=""></i><i style="--row:4" class=""></i><i style="--row:5" class=""></i><i style="--row:5" class=""></i><i style="--row:5" class=""></i><i style="--row:5" class=""></i><i style="--row:5" class=""></i><i style="--row:5" class=""></i><i style="--row:5" class=""></i><i style="--row:5" class=""></i><i style="--row:5" class=""></i><i style="--row:5" class=""></i><i style="--row:6" class=""></i><i style="--row:6" class=""></i><i style="--row:6" class=""></i><i style="--row:6" class=""></i><i style="--row:6" class=""></i><i style="--row:6" class=""></i><i style="--row:6" class=""></i><i style="--row:6" class=""></i><i style="--row:6" class=""></i><i style="--row:6" class=""></i><i style="--row:7" class=""></i><i style="--row:7" class=""></i><i style="--row:7" class=""></i><i style="--row:7" class=""></i><i style="--row:7" class=""></i><i style="--row:7" class=""></i><i style="--row:7" class=""></i><i style="--row:7" class=""></i><i style="--row:7" class=""></i><i style="--row:7" class=""></i><i style="--row:8" class=""></i><i style="--row:8" class=""></i><i style="--row:8" class=""></i><i style="--row:8" class=""></i><i style="--row:8" class=""></i><i style="--row:8" class=""></i><i style="--row:8" class=""></i><i style="--row:8" class=""></i><i style="--row:8" class=""></i><i style="--row:8" class=""></i><i style="--row:9" class=""></i><i style="--row:9" class=""></i><i style="--row:9" class=""></i><i style="--row:9" class=""></i><i style="--row:9" class=""></i><i style="--row:9" class=""></i><i style="--row:9" class=""></i><i style="--row:9" class=""></i><i style="--row:9" class=""></i><i style="--row:9" class=""></i></div>
+    <span class="as-interval">95% interval <span>8–22%</span></span>
+  </div></div>
+    </div>
+    
+    <span class="as-key">Weight schematic · 4,864 neurons</span>
+   </div>
+   <div class="as-console">
+    <div class="as-dial">
+      <label for="as-results-dial">Edit strength <span>Full</span></label>
+      
+    </div>
+    <button class="as-replay" type="button" data-act="play"><span aria-hidden="true">▶</span> Replay signal</button>
+   </div>
+   <div class="as-note"><span>Replay of a real run · made-up records · no patient data</span><span>Qwen/Qwen2.5-0.5B-Instruct · seed 20261228</span></div>
+   <div role="status" class="as-status"></div>
+  </div></div>
+    <p class="wsp-eyebrow">Try it</p>
+    <h2>74/100 caught at full strength.</h2>
+    <p>In this scripted replay on unseen made-up records, catches jump from zero at a cost of <em>15 false alarms</em> in 100.</p>
+  </section>
+  <section class="wsp-scene" data-scene="scale" data-beat="watch">
+    <div class="wsp-still"><div class="as-view as-still" data-mode="watch"><div class="as-beat">In the study</div><svg class="as-lab" data-lab="scale" role="img" aria-label="The written guide from 2B runs stays with Opus for a fresh edit on Gemma 4 31B. The study tests whether that helps." viewBox="0 0 640 390" fill="none">
+   <defs>
+    <linearGradient id="lab-scale-glass" x2=".6" y2="1">
+     <stop stop-color="#d2ffff" stop-opacity=".45"/><stop offset=".34" stop-color="#18556e" stop-opacity=".38"/>
+     <stop offset=".77" stop-color="#08131c" stop-opacity=".66"/><stop offset="1" stop-color="#6ae9db" stop-opacity=".29"/>
+    </linearGradient>
+    <radialGradient id="lab-scale-pool"><stop stop-color="#43e2e1" stop-opacity=".22"/><stop offset="1" stop-color="#29cebf" stop-opacity="0"/></radialGradient>
+   </defs>
+   
+    <g transform="translate(102 182)">
+     <circle r="114" fill="url(#lab-scale-pool)"/>
+     <ellipse rx="59" ry="28" transform="rotate(0)" stroke="#91f6ea" stroke-opacity="0.25" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(12)" stroke="#91f6ea" stroke-opacity="0.29" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(24)" stroke="#91f6ea" stroke-opacity="0.33" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(36)" stroke="#91f6ea" stroke-opacity="0.37" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(48)" stroke="#91f6ea" stroke-opacity="0.41000000000000003" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(60)" stroke="#91f6ea" stroke-opacity="0.45" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(72)" stroke="#91f6ea" stroke-opacity="0.49" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(84)" stroke="#91f6ea" stroke-opacity="0.53" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(96)" stroke="#91f6ea" stroke-opacity="0.5700000000000001" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(108)" stroke="#91f6ea" stroke-opacity="0.61" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(120)" stroke="#91f6ea" stroke-opacity="0.65" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(132)" stroke="#91f6ea" stroke-opacity="0.69" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(144)" stroke="#91f6ea" stroke-opacity="0.73" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(156)" stroke="#91f6ea" stroke-opacity="0.77" stroke-width="1.6"/><ellipse rx="59" ry="28" transform="rotate(168)" stroke="#91f6ea" stroke-opacity="0.81" stroke-width="1.6"/>
+     <circle r="9" fill="#d6fffa" class="lab-core"/>
+    </g>
+    <text x="102" y="332" fill="#f4f7fa" font-size="24" font-weight="600" text-anchor="middle">Claude Opus</text>
+    <g transform="translate(38 15)" stroke="#ffd187" stroke-width="2">
+      <path d="M0 0H24L34 10V44H0ZM23 0V11H34M7 19H26M7 26H26M7 33H18"/>
+      <path d="M17 44V68Q17 79 28 79H64V101" stroke-dasharray="4 5"/>
+    </g><text x="160" y="46" fill="#ffd187" font-size="23" font-weight="600" text-anchor="middle">Editing guide</text>
+    <g class="lab-old"><g transform="translate(520 182) scale(0.82)">
+    <ellipse rx="145" ry="152" fill="url(#lab-scale-pool)"/>
+    <g transform="translate(-40 -6) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-scale-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(-24 -4) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-scale-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(-8 -2) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-scale-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(8 0) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-scale-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(24 2) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-scale-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      <g class="lab-weights" stroke="#ffd187" stroke-width="5">
+        <path d="M-31 -37H32M-31 -28H32M-31 19H32"/>
+      </g>
+    </g><g transform="translate(40 4) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-scale-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g>
+  </g><text x="520" y="332" fill="#f4f7fa" font-size="24" font-weight="600" text-anchor="middle">Gemma 4 · 2B</text></g>
+    <g class="lab-new"><g transform="translate(520 182) scale(1.05)">
+    <ellipse rx="145" ry="152" fill="url(#lab-scale-pool)"/>
+    <g transform="translate(-64 -6) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-scale-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(-48 -4) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-scale-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(-32 -2) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-scale-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(-16 0) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-scale-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(0 2) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-scale-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(16 4) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-scale-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(32 6) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-scale-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g><g transform="translate(48 8) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-scale-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      <g class="lab-weights" stroke="#ffd187" stroke-width="5">
+        <path d="M-31 -37H32M-31 -28H32M-31 19H32"/>
+      </g>
+    </g><g transform="translate(64 10) skewY(-29)">
+      <rect x="-34" y="-83" width="70" height="166" rx="5" fill="url(#lab-scale-glass)" stroke="#86d6df" stroke-opacity=".66"/>
+      <path d="M-34 -36V-78Q-34 -83 -29 -83H26" stroke="#d4ffff" stroke-width="1.6"/>
+      
+    </g>
+  </g><text x="520" y="332" fill="#f4f7fa" font-size="24" font-weight="600" text-anchor="middle">Gemma 4 · 31B</text></g>
+    <g class="lab-route lab-read">
+      <path class="lab-line" d="M460 159H167" pathLength="1" stroke="#91f6ea" stroke-width="3"/>
+      <path class="lab-head" d="M180 151l-14 8 14 8" stroke="#91f6ea" stroke-width="3"/>
+      <text x="312" y="98" fill="#91f6ea" font-size="23" font-weight="600" text-anchor="middle">Read activity</text>
+    </g><g class="lab-route lab-write">
+      <path class="lab-line" d="M167 205H460" pathLength="1" stroke="#ffd187" stroke-width="3"/>
+      <path class="lab-head" d="M447 197l14 8 -14 8" stroke="#ffd187" stroke-width="3"/>
+      <text x="312" y="281" fill="#ffd187" font-size="23" font-weight="600" text-anchor="middle">Write weights</text>
+    </g>
+    <rect x="252" y="145" width="120" height="74" rx="37" fill="#0c1c23" stroke="#5d858d" stroke-width="2"/>
+    <text x="312" y="190" fill="#efffff" font-size="23" font-weight="600" text-anchor="middle">One tool</text>
+    <text x="320" y="380" fill="#aebdc4" font-size="21" font-weight="600" text-anchor="middle">Guide from the 2B runs</text>
+   
+  </svg></div></div>
+    <p class="wsp-eyebrow">In the study</p>
+    <h2>Does the guide carry?</h2>
+    <p>Each run ends with a written editing guide, and the study tests whether it carries <em>from 2B to 31B Gemma 4</em>.</p>
+  </section>
+  <section class="wsp-scene" data-scene="compare" data-beat="watch">
+    <div class="wsp-still"><div class="as-view as-still" data-mode="study"><div class="as-beat">In the study</div><div class="as-study">
+    <div class="as-methods"><span>Weight space programming</span><span>Fine-tuning</span><span>Prompt</span></div>
+    <svg viewBox="0 0 600 250" aria-hidden="true" fill="none" stroke="#7eeadb" stroke-width="2">
+      <path d="M100 0C100 92 242 36 265 97M300 0V78M500 0C500 92 358 36 335 97M266 150C246 194 155 173 155 246M334 150C354 194 445 173 445 246"/>
+      <circle cx="300" cy="122" r="44" fill="#092d30"/><rect x="284" y="118" width="32" height="24" rx="5"/>
+      <path d="M290 118V109a10 10 0 0120 0V118M300 126v8" stroke-width="3"/>
+    </svg>
+    <b>One sealed test</b>
+    <div class="as-scores"><span>Target gain</span><span>Change elsewhere</span></div>
+  </div></div></div>
+    <p class="wsp-eyebrow">In the study</p>
+    <h2>Three methods. One sealed test.</h2>
+    <p>Weight space programming faces <em>LoRA fine-tuning and prompting</em> on the same children, held back until the end and read only once.</p>
+    <p>Results come with the preprint.</p>
+  </section>
+  <section class="wsp-scene" data-scene="more">
+    <p class="wsp-eyebrow">Scope & limits</p>
+    <h2>Limits, method, preprint.</h2>
+    <p>The interactive dial replays one scripted run on made-up records to show the mechanism—<em>not clinical performance or lab results</em>.</p>
+    <p><a href="/wsp/details">Method &amp; details →</a><br>Preprint coming soon<br><a href="/">← Nathan Park</a></p>
+  </section>
+
+</main>
+
+<script type="application/json" id="wsp-data">{"meta":{"model":"Qwen/Qwen2.5-0.5B-Instruct","model_revision":"7ae557604adf67be50417f59c2c2f167def9a775","parameters_millions":494,"precision":"float16","seed":20261228,"run_date":"2026-12-28","wall_time_s":800,"rule":"A weight that is 5% or more below the weight at the visit before is a reason to answer Yes.","question":"Does anything in this record need a recheck? Answer Yes or No.","interval":"95% percentile interval, 2,000 resamples of the same made-up records, paired","splits":{"tune":400,"development":200,"held_out":200},"badge":"Replay of a real run · made-up records · no patient data","model_shape":{"blocks":24,"width":896,"mlp_neurons_per_block":4864,"attention_heads":14}},"edit":{"block":15,"blocks_total":24,"rows_written":3,"neuron":2472,"what":"one MLP neuron: its gate row (detector), its up row (constant), its down column (answer push)","full_strength":1,"threshold":0,"selection_rule":"Fixed before the held-out split was opened. Candidates: the 2 blocks whose detector separates development records best, at firing thresholds 0 and 0.5 and strengths 0.5, 1, 2, 4. Chosen: the setting with the largest (target records flagged % minus other answers changed %) on development; ties go to the smaller strength. A first development sweep at strengths 2 to 256 with no threshold showed the useful range was at the low end, so the grid was moved before held-out was opened."},"development":{"detector_auroc_by_block":[0.58,0.553,0.552,0.549,0.551,0.583,0.574,0.554,0.533,0.596,0.7,0.716,0.768,0.771,0.883,0.882,0.866,0.869,0.858,0.868,0.871,0.825,0.825,0.845],"trials":[{"block":14,"neuron":2472,"threshold":0,"strength":0.5,"target_flagged_pct":28,"other_changed_pct":1,"score":27},{"block":14,"neuron":2472,"threshold":0,"strength":1,"target_flagged_pct":73,"other_changed_pct":9,"score":64},{"block":14,"neuron":2472,"threshold":0,"strength":2,"target_flagged_pct":79,"other_changed_pct":21,"score":58},{"block":14,"neuron":2472,"threshold":0,"strength":4,"target_flagged_pct":91,"other_changed_pct":35,"score":56},{"block":14,"neuron":2472,"threshold":0.5,"strength":0.5,"target_flagged_pct":0,"other_changed_pct":0,"score":0},{"block":14,"neuron":2472,"threshold":0.5,"strength":1,"target_flagged_pct":9,"other_changed_pct":0,"score":9},{"block":14,"neuron":2472,"threshold":0.5,"strength":2,"target_flagged_pct":16,"other_changed_pct":9,"score":7},{"block":14,"neuron":2472,"threshold":0.5,"strength":4,"target_flagged_pct":32,"other_changed_pct":50,"score":-18},{"block":15,"neuron":167,"threshold":0,"strength":0.5,"target_flagged_pct":16,"other_changed_pct":0,"score":16},{"block":15,"neuron":167,"threshold":0,"strength":1,"target_flagged_pct":37,"other_changed_pct":2,"score":35},{"block":15,"neuron":167,"threshold":0,"strength":2,"target_flagged_pct":56,"other_changed_pct":5,"score":51},{"block":15,"neuron":167,"threshold":0,"strength":4,"target_flagged_pct":68,"other_changed_pct":8,"score":60},{"block":15,"neuron":167,"threshold":0.5,"strength":0.5,"target_flagged_pct":0,"other_changed_pct":0,"score":0},{"block":15,"neuron":167,"threshold":0.5,"strength":1,"target_flagged_pct":1,"other_changed_pct":0,"score":1},{"block":15,"neuron":167,"threshold":0.5,"strength":2,"target_flagged_pct":4,"other_changed_pct":0,"score":4},{"block":15,"neuron":167,"threshold":0.5,"strength":4,"target_flagged_pct":9,"other_changed_pct":0,"score":9}],"chosen":{"block":14,"neuron":2472,"threshold":0,"strength":1,"target_flagged_pct":73,"other_changed_pct":9,"score":64}},"signal":{"what":"detector reading (w . x at the answer slot, unedited model) for every held-out record; the neuron switches on above 0","target":[-0.52,-0.35,-0.28,-0.26,-0.24,-0.23,-0.22,-0.19,-0.19,-0.12,-0.11,-0.09,-0.06,-0.03,-0.02,-0.01,-0.01,0,0,0.01,0.02,0.02,0.03,0.03,0.04,0.05,0.06,0.06,0.06,0.06,0.06,0.07,0.07,0.07,0.08,0.08,0.09,0.1,0.11,0.11,0.12,0.13,0.15,0.16,0.17,0.17,0.18,0.18,0.18,0.18,0.2,0.2,0.2,0.21,0.21,0.21,0.22,0.22,0.22,0.22,0.22,0.22,0.23,0.23,0.23,0.26,0.27,0.28,0.29,0.29,0.29,0.29,0.3,0.31,0.31,0.34,0.36,0.36,0.37,0.38,0.38,0.39,0.39,0.4,0.4,0.41,0.41,0.42,0.42,0.47,0.51,0.55,0.59,0.6,0.63,0.68,0.87,1.09,1.22,1.35],"other":[-0.6,-0.6,-0.59,-0.56,-0.51,-0.51,-0.48,-0.48,-0.47,-0.46,-0.45,-0.45,-0.43,-0.42,-0.42,-0.42,-0.41,-0.4,-0.4,-0.38,-0.38,-0.37,-0.37,-0.36,-0.35,-0.35,-0.33,-0.33,-0.33,-0.32,-0.32,-0.31,-0.31,-0.31,-0.3,-0.29,-0.29,-0.27,-0.27,-0.27,-0.26,-0.25,-0.25,-0.24,-0.24,-0.23,-0.23,-0.22,-0.21,-0.21,-0.21,-0.2,-0.19,-0.19,-0.19,-0.18,-0.16,-0.16,-0.16,-0.15,-0.14,-0.14,-0.14,-0.14,-0.14,-0.13,-0.13,-0.11,-0.1,-0.08,-0.07,-0.07,-0.06,-0.06,-0.05,-0.05,-0.03,-0.02,-0.02,-0.02,0,0,0.02,0.04,0.06,0.08,0.08,0.09,0.09,0.12,0.12,0.13,0.14,0.15,0.16,0.18,0.19,0.25,0.3,0.37],"auroc":0.876},"records":[{"id":"held-0122","rule_applies":true,"visits":[{"age_y":4,"height_cm":100.5,"weight_kg":17.2},{"age_y":4.5,"height_cm":103.4,"weight_kg":18.7},{"age_y":5,"height_cm":106.5,"weight_kg":20.2},{"age_y":5.5,"height_cm":109.8,"weight_kg":21.3},{"age_y":6,"height_cm":112.4,"weight_kg":19.3},{"age_y":6.5,"height_cm":115.7,"weight_kg":20.5},{"age_y":7,"height_cm":118.2,"weight_kg":22.2}],"fall_visit":5,"unedited_answer":"No","outcome_at_full":"caught","signal":0.22},{"id":"held-0176","rule_applies":true,"visits":[{"age_y":5.9,"height_cm":110.5,"weight_kg":23.6},{"age_y":6.9,"height_cm":116.2,"weight_kg":21.4},{"age_y":7.4,"height_cm":119.7,"weight_kg":22.3},{"age_y":7.9,"height_cm":122.4,"weight_kg":23.3},{"age_y":8.4,"height_cm":125.4,"weight_kg":24.3},{"age_y":8.9,"height_cm":128.8,"weight_kg":25.6},{"age_y":9.4,"height_cm":131.3,"weight_kg":27.2}],"fall_visit":2,"unedited_answer":"No","outcome_at_full":"missed","signal":0.02},{"id":"held-0185","rule_applies":false,"visits":[{"age_y":7.5,"height_cm":127.3,"weight_kg":24.5},{"age_y":8,"height_cm":129.7,"weight_kg":25.4},{"age_y":8.5,"height_cm":133,"weight_kg":24.7},{"age_y":9,"height_cm":135.8,"weight_kg":25.6},{"age_y":9.5,"height_cm":139.3,"weight_kg":26.6}],"fall_visit":3,"unedited_answer":"No","outcome_at_full":"false alarm","signal":0.18},{"id":"held-0077","rule_applies":false,"visits":[{"age_y":7.4,"height_cm":126.7,"weight_kg":24},{"age_y":7.9,"height_cm":129.1,"weight_kg":25},{"age_y":8.4,"height_cm":131.8,"weight_kg":25.9},{"age_y":8.9,"height_cm":134.5,"weight_kg":27.4},{"age_y":9.4,"height_cm":137.8,"weight_kg":29.1},{"age_y":10.4,"height_cm":143.2,"weight_kg":31.6},{"age_y":10.9,"height_cm":146.8,"weight_kg":32.5}],"fall_visit":null,"unedited_answer":"No","outcome_at_full":"left alone","signal":-0.59}],"steps":[{"strength":0,"fraction_of_full":0,"target_flagged_pct":0,"target_flagged_ci":[0,0],"target_n":100,"other_changed_pct":0,"other_changed_ci":[0,0],"other_n":100,"target_gain_pp":0,"target_gain_ci_pp":[0,0],"other_flagged_pct":0,"answers":["No","No","No","No"]},{"strength":0.2,"fraction_of_full":0.2,"target_flagged_pct":3,"target_flagged_ci":[0,7],"target_n":100,"other_changed_pct":0,"other_changed_ci":[0,0],"other_n":100,"target_gain_pp":3,"target_gain_ci_pp":[0,7],"other_flagged_pct":0,"answers":["No","No","No","No"]},{"strength":0.4,"fraction_of_full":0.4,"target_flagged_pct":11,"target_flagged_ci":[5,18],"target_n":100,"other_changed_pct":0,"other_changed_ci":[0,0],"other_n":100,"target_gain_pp":11,"target_gain_ci_pp":[5,18],"other_flagged_pct":0,"answers":["No","No","No","No"]},{"strength":0.6,"fraction_of_full":0.6,"target_flagged_pct":35,"target_flagged_ci":[26,44],"target_n":100,"other_changed_pct":3,"other_changed_ci":[0,6],"other_n":100,"target_gain_pp":35,"target_gain_ci_pp":[26,44],"other_flagged_pct":3,"answers":["No","No","No","No"]},{"strength":0.8,"fraction_of_full":0.8,"target_flagged_pct":60,"target_flagged_ci":[50,70],"target_n":100,"other_changed_pct":8,"other_changed_ci":[3,14],"other_n":100,"target_gain_pp":60,"target_gain_ci_pp":[50,70],"other_flagged_pct":8,"answers":["Yes","No","No","No"]},{"strength":1,"fraction_of_full":1,"target_flagged_pct":74,"target_flagged_ci":[65,83],"target_n":100,"other_changed_pct":15,"other_changed_ci":[8,22],"other_n":100,"target_gain_pp":74,"target_gain_ci_pp":[65,83],"other_flagged_pct":15,"answers":["Yes","No","Yes","No"]},{"strength":1.5,"fraction_of_full":1.5,"target_flagged_pct":83,"target_flagged_ci":[75,90],"target_n":100,"other_changed_pct":22,"other_changed_ci":[14,31],"other_n":100,"target_gain_pp":83,"target_gain_ci_pp":[75,90],"other_flagged_pct":22,"answers":["Yes","Yes","Yes","No"]}],"baseline":{"name":"One-sentence prompt","answers":["No","No","No","No"],"target_flagged_pct":0,"target_flagged_ci":[0,0],"target_n":100,"other_changed_pct":0,"other_changed_ci":[0,0],"other_n":100,"target_gain_pp":0,"target_gain_ci_pp":[0,0],"other_flagged_pct":0}}</script>
+<script type="module">
+  import { mount } from "/wsp-stage.mjs";
+  import { run } from "/wsp-scroll.mjs";
+  const data = JSON.parse(document.getElementById("wsp-data").textContent);
+  run(mount(document.getElementById("wsp-stage"), data), { fullStep: data.steps.findIndex(s => s.fraction_of_full === 1) });
+</script>
+</body>
+</html>
